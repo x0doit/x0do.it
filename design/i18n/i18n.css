@@ -1,0 +1,52 @@
+.site-language {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.site-language select {
+    max-width: 112px;
+    min-height: 32px;
+    padding: 3px 5px;
+    color: inherit;
+    font: inherit;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.site-language select:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.launch-sidebar > .site-language {
+    grid-column: 3;
+    justify-self: end;
+}
+@media (max-width: 680px) {
+    .launch-sidebar:has(.site-language) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 6px;
+        padding-inline: 10px;
+    }
+    .launch-sidebar:has(.site-language) .launch-steps {
+        width: auto;
+        grid-template-columns: repeat(6, 24px);
+        gap: 2px;
+    }
+    .launch-sidebar:has(.site-language) .launch-step {
+        width: 24px;
+        min-width: 24px;
+        height: 24px;
+        min-height: 24px;
+    }
+    .launch-sidebar > .site-language {
+        gap: 0;
+    }
+    .launch-sidebar > .site-language i {
+        display: none;
+    }
+    .launch-sidebar > .site-language select { max-width: 80px; }
+}

@@ -1,0 +1,15 @@
+# Author: github x0doit
+DirectoryIndex index.php
+
+RewriteEngine On
+RewriteBase /
+
+RewriteRule ^(?:core(?:/|$)|\.(?!well-known(?:/|$))) - [F,L,NC]
+RewriteRule ^install/?$ install.php [L,QSA]
+
+# Если файл или папка существует, отдаем напрямую
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Перенаправляем все остальное на index.php
+RewriteRule ^(.*)$ index.php?route=$1 [L,QSA]

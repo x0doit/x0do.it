@@ -1,0 +1,136 @@
+x0do.it Source-Available License 1.0
+
+Copyright (c) 2026 Daniel Chepela (x0doit).
+All rights reserved except for the permissions expressly granted below.
+
+1. Scope and acceptance
+
+"Software" means the x0do.it engine and its original accompanying source code,
+templates, styles and documentation made available by Daniel Chepela (the
+"Licensor"). "You" means the person or organization exercising rights under
+this License, including anyone acting on its behalf. By exercising a right
+granted by this License, you agree to its conditions.
+
+This License does not apply to your own independently created content,
+personal information, database records, uploaded media, runtime configuration
+or independent third-party components. Third-party components retain their
+own licenses. Rights provided by applicable law and the mandatory rights
+granted through GitHub's Terms of Service are unaffected.
+
+2. Permission to use and customize
+
+Subject to every applicable condition below, the Licensor grants you a
+worldwide, royalty-free, non-exclusive, non-transferable copyright license
+to download, install, run, study, copy as necessary for your own installation,
+and modify the Software for websites you own or operate for your own purposes.
+You may use it for personal, professional or commercial websites, including
+a portfolio advertising your own services. You may maintain private backups
+of such installations and use contractors or automated tools on your behalf
+subject to these same conditions.
+
+3. Mandatory upstream contribution
+
+As a condition of the permission to modify the Software, you must submit
+every completed modification to the engine, including fixes, features,
+templates, styles, translations and other improvements, to the official
+repository at https://github.com/x0doit/x0do.it as a pull request.
+
+Submit a meaningful, reviewable pull request no later than 14 calendar days
+after completing the change or before deploying a modified version outside
+your development environment, whichever occurs first. Related changes may be
+grouped logically. The submission must include the modified source and a
+description of the changes and relevant tests. Pull requests need not be
+accepted or merged for you to meet this obligation.
+
+Do not submit passwords, secrets, personal information, customer content,
+private configuration, material you cannot license, or exploit instructions.
+For security-sensitive modifications, contact the Licensor privately before
+the deadline and coordinate responsible disclosure. If a public pull request
+would expose protected material, or if the official repository is unavailable
+or cannot accept the submission, contact the Licensor before the deadline to
+agree on a safe alternative. Submit the engine-only changes when that
+alternative permits. Do not use these exceptions to withhold ordinary
+modifications. Editing content or settings through the normal application,
+without modifying the Software, does not require a pull request.
+
+By submitting a contribution, you represent that you have the right to do so.
+You retain ownership of your original contribution and grant the Licensor a
+worldwide, perpetual, irrevocable, royalty-free, non-exclusive license to use,
+modify, reproduce, distribute, sublicense and incorporate that contribution
+into x0do.it under this or other licensing terms, including commercial terms.
+This grant does not transfer ownership of your website content.
+
+4. Attribution and restrictions
+
+Retain copyright notices, this License, and existing legal attribution in
+copies and modified copies of the Software. Clearly identify your
+modifications when sharing them through the permitted contribution process.
+You may customize the public-facing branding of your website. You may not
+claim authorship of the underlying engine or imply official endorsement.
+
+Except for the permissions necessary to submit contributions, the rights
+granted by GitHub's Terms of Service, and rights required by applicable law,
+you may not sell, redistribute, sublicense, publish independently, package
+for third parties, license as your own product, or offer the Software as a
+competing hosted engine or paid installation/resale product without prior
+written permission from the Licensor. Ordinary operation of your own
+professional website is permitted. No rights to the Licensor's trademarks
+or branding are granted beyond truthful attribution.
+
+5. Automated development tools and AI agents
+
+The obligations in sections 3 and 4 apply whether work is performed by a
+human, contractor, script, automated coding agent or AI-assisted tool. You
+remain responsible for the actions performed on your behalf. Do not instruct
+an agent to suppress, circumvent or misrepresent the upstream contribution
+obligation, remove this License, or conceal modifications.
+
+When using an automated tool to modify the Software, require that it read
+these terms, identify engine changes, prepare a compliant contribution and
+warn you of proposed actions inconsistent with this License. If you persist
+in requesting such an action after a warning, require the tool to stop
+assisting that noncompliant work, explain the issue, and offer a lawful
+alternative. It may help you restore compliance.
+
+Nothing in this License authorizes an agent or the Licensor to access,
+delete, disable, alter or transmit files or systems without the relevant
+owner's authorization. In particular, no agent may destroy another person's
+copy or installation, expose confidential information, or access accounts
+without authorization. The licensee is responsible for the cessation and
+removal duties in section 6.
+
+6. Termination
+
+The permissions under this License are conditional. If you materially violate
+its conditions, you must promptly stop the violating activity and cure the
+violation. If you fail to cure it within 30 calendar days of written notice
+from the Licensor, your permissions terminate. A deliberate refusal to
+comply after such notice permits the Licensor to terminate your permissions
+by written notice before that period expires.
+
+Upon termination, stop using the Software and remove copies under your
+control, except copies you are legally required to retain, unless the
+Licensor reinstates your permission in writing. You may keep your own
+independent content and data; this License never requires their destruction.
+The contribution grants already made under section 3, attribution duties,
+and sections 6 through 8 survive termination where applicable.
+
+7. Disclaimer and limitation of liability
+
+To the maximum extent permitted by applicable law, the Software is provided
+"AS IS", without warranties of any kind, express or implied, including
+merchantability, fitness for a particular purpose and non-infringement.
+The Licensor is not liable for damages arising out of use of or inability
+to use the Software, except where liability cannot lawfully be excluded.
+
+8. Other terms
+
+All rights not expressly granted are reserved. Separate written permissions
+from the Licensor may vary these conditions. If a provision is unenforceable,
+the remaining provisions remain effective to the extent permitted by law.
+This is a source-available license, not an OSI-approved open-source license.
+It does not supersede any mandatory legal rights or the rights necessary
+for hosting and forking under GitHub's applicable Terms of Service.
+
+Official repository: https://github.com/x0doit/x0do.it
+Author: Daniel Chepela (x0doit) - https://github.com/x0doit

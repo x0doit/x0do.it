@@ -1235,6 +1235,7 @@
         const response = await fetch('/cpanel/settings/updates', {
             method: 'POST',
             body: new URLSearchParams({ update_action: action, token: panel.dataset.token, release }),
+            cache: 'no-store',
             redirect: 'error'
         });
         if (response.status === 503) return { status: 'working', message: (window.tr("Применяем обновление.")) };
@@ -1257,8 +1258,12 @@
         if (updatePolls.has(panel)) return;
         updatePolls.add(panel);
         const check = panel.querySelector('[data-update-check]');
+        const apply = panel.querySelector('[data-update-apply]');
         const output = panel.querySelector('[data-update-status]');
+        panel.dataset.queued = 'true';
         check.disabled = true;
+        apply.hidden = true;
+        apply.dataset.release = '';
         for (let attempt = 0; attempt < 100 && panel.isConnected; ++attempt) {
             await new Promise(resolve => setTimeout(resolve, 2500));
             if (!panel.isConnected) break;
@@ -1279,6 +1284,7 @@
         if (panel.isConnected) {
             output.textContent = (window.tr("Обновление ещё не завершилось. Статус можно проверить повторно."));
             check.disabled = false;
+            panel.dataset.queued = 'false';
         }
         updatePolls.delete(panel);
     }
@@ -1341,6 +1347,13 @@
             }
         } catch {
             apply.hidden = true;
+            apply.dataset.release = '';
+            if (installing) {
+                // The server may have applied files even though its response was lost.
+                output.textContent = window.tr("Ожидаем ответа сайта.");
+                pollUpdate(panel);
+                return;
+            }
             output.textContent = (window.tr("Не удалось связаться с сервером. Повторите попытку."));
         } finally {
             if (!updatePolls.has(panel)) check.disabled = false;

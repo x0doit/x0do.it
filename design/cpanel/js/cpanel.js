@@ -1227,6 +1227,9 @@
     };
 
     const updatePolls = new WeakSet();
+    const updateCheckInterval = 5 * 60 * 1000;
+    let updateRefreshTimer = null;
+    const updateChecks = new WeakMap();
 
     async function updateRequest(panel, action, release = '') {
         const response = await fetch('/cpanel/settings/updates', {
@@ -1269,8 +1272,13 @@
     }
 
     function initializeUpdates() {
+        if (updateRefreshTimer !== null) {
+            clearInterval(updateRefreshTimer);
+            updateRefreshTimer = null;
+        }
         const panel = document.querySelector('[data-cpanel-update]');
         if (!panel) return;
+        updateRefreshTimer = setInterval(() => refreshUpdates(), updateCheckInterval);
         if (panel.dataset.queued === 'true') {
             pollUpdate(panel);
             return;
@@ -1278,6 +1286,15 @@
         const check = panel.querySelector('[data-update-check]');
         if (!check.disabled) check.click();
     }
+
+    function refreshUpdates() {
+        const panel = document.querySelector('[data-cpanel-update]');
+        if (document.hidden || !panel || panel.dataset.queued === 'true' || updatePolls.has(panel)) return;
+        const check = panel.querySelector('[data-update-check]');
+        if (!check.disabled && Date.now() - (updateChecks.get(panel) || 0) >= updateCheckInterval) check.click();
+    }
+
+    document.addEventListener('visibilitychange', refreshUpdates);
 
     document.addEventListener('click', async event => {
         const button = event.target.closest('[data-update-check], [data-update-apply]');
@@ -1287,6 +1304,8 @@
         const apply = panel.querySelector('[data-update-apply]');
         const output = panel.querySelector('[data-update-status]');
         const installing = button === apply;
+        if (check.disabled || (installing && (apply.hidden || apply.disabled))) return;
+        if (!installing) updateChecks.set(panel, Date.now());
         check.disabled = apply.disabled = true;
         output.textContent = installing ? (window.tr("Запускаем обновление…")) : (window.tr("Проверяем обновления…"));
         try {
@@ -1306,6 +1325,7 @@
         } finally {
             if (!updatePolls.has(panel)) check.disabled = false;
             apply.disabled = false;
+            if (!installing && panel.isConnected) updateChecks.set(panel, Date.now());
         }
     });
 

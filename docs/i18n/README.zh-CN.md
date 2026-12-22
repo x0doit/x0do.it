@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.1.1--rc.4-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.4) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.1.1--rc.5-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.5) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/zh-CN/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -42,7 +42,7 @@ x0do.it 是基于 PHP 和 MySQL 的自托管作品集与博客引擎，界面采
 3. 打开 `/install`，完成 Launch Studio 并创建所有者账号。
 4. 登录后打开 `/cpanel` 管理网站。
 
-**[x0do.it-v0.1.1-rc.4.zip](https://github.com/x0doit/x0do.it/releases/download/v0.1.1-rc.4/x0do.it-v0.1.1-rc.4.zip)**
+**[x0do.it-v0.1.1-rc.5.zip](https://github.com/x0doit/x0do.it/releases/download/v0.1.1-rc.5/x0do.it-v0.1.1-rc.5.zip)**
 
 ## 更新
 

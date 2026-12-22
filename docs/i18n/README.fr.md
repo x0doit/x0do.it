@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.2.0--rc.2-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.2) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.2.0--rc.3-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.3) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/fr/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -42,7 +42,7 @@ Prérequis : PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache avec 
 3. Ouvrez `/install`, suivez Launch Studio et créez le compte du propriétaire.
 4. Connectez-vous et ouvrez `/cpanel`.
 
-**[x0do.it-v0.2.0-rc.2.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.2/x0do.it-v0.2.0-rc.2.zip)**
+**[x0do.it-v0.2.0-rc.3.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.3/x0do.it-v0.2.0-rc.3.zip)**
 
 ## Mises à jour
 

@@ -169,4 +169,17 @@ if ($app === '' || $app === 'portfolio') {
         exit;
     }
 }
+
+if (isset($GLOBALS['update_probe'])) {
+    // The candidate has rendered the public route. Validate its actual response
+    // before index.php can flush it into a hosting-level output buffer.
+    $code = http_response_code();
+    $content = $tpl->get['content'] ?? null;
+    $healthy = ($code === false || $code === 200) && !headers_sent() &&
+        !$_LOGIN && is_string($content) && trim($content) !== '' &&
+        ob_get_length() === 0 && json_encode(['title' => $_TITLE, 'content' => $content]) !== false;
+    $tpl->clear();
+    $db->close();
+    update_finish_probe($healthy);
+}
 ?>

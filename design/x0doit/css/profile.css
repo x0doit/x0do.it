@@ -36,7 +36,7 @@
         width: 40px;
         height: 40px;
         background-color: var(--md-sys-color-primary, #7B5199);
-        color: #ffffff;
+        color: var(--md-sys-color-on-primary);
         border-radius: 50%;
         display: flex;
         align-items: center;

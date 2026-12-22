@@ -34,10 +34,10 @@
                 {site-logo-mark}
                 <span>{site-name}</span>
             </a>
+            <div class="m3-header-actions">
             <nav class="m3-nav" id="m3-header-nav">
                 <a href="/" class="m3-nav__link">{i18n:d328e53dc4561e09}</a>
                 <a href="/blog" class="m3-nav__link">{i18n:c31cdbd07e6cc3a2}</a>
-                {language-switch}
                 [login]
                 [admin]
                 <a href="/cpanel" class="m3-nav__link admin-btn-link" title="{i18n:06488efde0ff376f}"><i class="fas fa-cog"></i></a>
@@ -51,9 +51,11 @@
                 <a href="/login" class="m3-nav__link login-btn" id="nav-login-link"><i class="fas fa-user-circle"></i> {i18n:8fc9ab2eeb38ad7a}</a>
                 [/login]
             </nav>
+            {language-switch}
             <button class="m3-mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-label="{i18n:b2bbe9885780442c}" aria-expanded="false" aria-controls="m3-header-nav">
                 <i class="fas fa-bars"></i>
             </button>
+            </div>
         </div>
     </header>
 

@@ -216,9 +216,14 @@ if (!function_exists('site_hydrate_runtime_config')) {
         }
 
         $config['_text_patterns'] = [];
+        $stock_meta = [
+            'title' => 'Портфолио разработчика & дизайнера | {sname}',
+            'descr' => 'Персональное портфолио веб-разработчика и UI/UX дизайнера {sname} в стилистике Material Design 3.',
+            'keywords' => '{sname}, портфолио, веб-разработчик, UI/UX дизайнер, Material Design 3, Material You, PHP',
+        ];
         foreach (['title', 'descr', 'keywords'] as $config_text_key) {
             $config['_text_patterns'][$config_text_key] = (string)($settings[$config_text_key] ?? $config[$config_text_key] ?? '');
-            $config[$config_text_key] = str_replace('{sname}', site_name(), $config['_text_patterns'][$config_text_key]);
+            $config[$config_text_key] = str_replace('{sname}', site_name(), site_stock_text($config['_text_patterns'][$config_text_key], $stock_meta[$config_text_key]));
         }
     }
 }
@@ -301,7 +306,7 @@ if (!function_exists('site_footer_title_html')) {
     function site_footer_title_html() {
         global $config;
 
-        $title = trim((string)($config['footer']['title'] ?? ''));
+        $title = site_stock_text(trim((string)($config['footer']['title'] ?? '')), 'Спасибо за визит!');
         return $title !== '' ? '<p class="footer-title">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</p>' : '';
     }
 }
@@ -310,8 +315,8 @@ if (!function_exists('site_footer_made_html')) {
     function site_footer_made_html() {
         global $config;
 
-        $before = trim((string)($config['footer']['made_before'] ?? ''));
-        $after = trim((string)($config['footer']['made_after'] ?? ''));
+        $before = site_stock_text(trim((string)($config['footer']['made_before'] ?? '')), 'Реализовано с');
+        $after = site_stock_text(trim((string)($config['footer']['made_after'] ?? '')), 'по спецификации MD3');
         $icon = trim((string)($config['footer']['made_icon'] ?? 'heart'));
         if ($before === '' && $after === '') {
             return '';
@@ -329,7 +334,7 @@ if (!function_exists('site_footer_copyright_html')) {
     function site_footer_copyright_html() {
         global $config;
 
-        $text = trim((string)($config['footer']['copyright_text'] ?? ''));
+        $text = site_stock_text(trim((string)($config['footer']['copyright_text'] ?? '')), 'Все права защищены.');
         $year = trim((string)($config['footer']['copyright_year'] ?? ''));
         if (($config['footer']['auto_year'] ?? '0') === '1' || $year === '') {
             $year = date('Y');

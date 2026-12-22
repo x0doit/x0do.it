@@ -451,6 +451,7 @@ if (!function_exists('launch_render_page')) {
 }
 
 header('Cache-Control: no-store');
+header('Content-Language: ' . site_locale());
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && array_key_exists('preview', $_GET)) {
     header('Location: /install', true, 302);

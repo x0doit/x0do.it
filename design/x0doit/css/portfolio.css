@@ -190,7 +190,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 2rem;
-    color: #ffffff;
+    color: var(--md-sys-color-on-primary);
     pointer-events: none;
 }
 
@@ -382,7 +382,13 @@
 
 .accordion-icon {
     margin-left: auto;
+    flex: 0 0 24px;
     transition: transform var(--transition-smooth);
+}
+
+.accordion-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .accordion-btn:hover {
@@ -469,7 +475,7 @@
 
 .filter-btn.active {
     background-color: var(--md-sys-color-primary);
-    color: #ffffff;
+    color: var(--md-sys-color-on-primary);
     border-color: var(--md-sys-color-primary);
 }
 
@@ -724,7 +730,7 @@
     max-width: 100%;
     min-width: 0;
     background-color: var(--md-sys-color-primary);
-    color: #ffffff;
+    color: var(--md-sys-color-on-primary);
     border: none;
     padding: 16px 36px;
     font-family: var(--font-heading);
@@ -826,6 +832,10 @@
 }
 
 @media (max-width: 600px) {
+    .accordion-btn { font-size: 1.15rem; gap: 12px; }
+    .accordion-number { margin-right: 0; flex: 0 0 auto; }
+    .accordion-content-inner { padding-left: 0; }
+    .home-title { font-size: 2rem; overflow-wrap: anywhere; }
     .home-hero {
         min-height: auto;
         margin-top: 0;
@@ -896,19 +906,19 @@
 }
 
 .m3-snackbar.success {
-    border-left: 4px solid #2ecc71;
+    border-left: 4px solid var(--md-sys-color-success);
 }
 
 .m3-snackbar.success i {
-    color: #2ecc71;
+    color: var(--md-sys-color-success);
 }
 
 .m3-snackbar.error {
-    border-left: 4px solid #b3261e;
+    border-left: 4px solid var(--md-sys-color-error);
 }
 
 .m3-snackbar.error i {
-    color: #b3261e;
+    color: var(--md-sys-color-error);
 }
 
 .m3-snackbar__content {

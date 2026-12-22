@@ -19,7 +19,7 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            background-color: rgba(250, 248, 252, 0.85);
+            background-color: color-mix(in srgb, var(--md-sys-color-background) 85%, transparent);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--md-sys-color-outline-variant, #e0d9e8);
             height: 80px;
@@ -74,6 +74,13 @@
             align-items: center;
         }
 
+        .m3-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            min-width: 0;
+        }
+
         .m3-mobile-nav-toggle {
             display: none;
             width: 44px;
@@ -96,7 +103,7 @@
 
         .m3-mobile-nav-toggle[aria-expanded="true"] {
             background-color: var(--md-sys-color-primary, #7B5199);
-            color: #ffffff;
+            color: var(--md-sys-color-on-primary);
             border-color: var(--md-sys-color-primary, #7B5199);
         }
 
@@ -144,7 +151,7 @@
         }
         .nav-profile-chip:hover {
             background-color: var(--md-sys-color-primary, #7B5199);
-            color: #ffffff !important;
+            color: var(--md-sys-color-on-primary) !important;
             transform: scale(1.03);
         }
         .nav-profile-chip::after {
@@ -164,7 +171,7 @@
             padding: 6px !important;
         }
         .logout-btn:hover {
-            color: #b3261e !important;
+            color: var(--md-sys-color-error) !important;
         }
         .logout-btn::after {
             display: none !important;
@@ -253,7 +260,7 @@
         .footer-link-btn:hover {
             transform: translateY(-4px);
             background-color: var(--md-sys-color-primary);
-            color: #ffffff;
+            color: var(--md-sys-color-on-primary);
             border-color: var(--md-sys-color-primary);
         }
 
@@ -271,6 +278,9 @@
         }
 
         @media (max-width: 768px) {
+            .m3-header-actions { gap: 8px; }
+            .m3-logo { min-width: 0; }
+            .m3-logo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .m3-app-header {
                 padding: 0 20px;
                 height: 70px;

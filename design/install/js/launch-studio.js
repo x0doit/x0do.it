@@ -6,6 +6,14 @@
     if (!form || form.hidden) {
         return;
     }
+    let languageDirty = false;
+    form.addEventListener('input', () => { languageDirty = true; });
+    form.addEventListener('change', () => { languageDirty = true; });
+    document.addEventListener('site:language-change', event => {
+        if (languageDirty && !window.confirm(window.tr('При смене языка несохранённые изменения будут потеряны. Продолжить?'))) {
+            event.preventDefault();
+        }
+    });
 
     const panels = Array.from(document.querySelectorAll('[data-launch-panel]'));
     const steps = Array.from(document.querySelectorAll('[data-launch-go]'));

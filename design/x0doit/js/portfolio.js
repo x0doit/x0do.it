@@ -7,74 +7,8 @@
 
     const NO_AVATAR_URL = '/design/x0doit/img/noava.svg';
 
-    // Генератор Material You палитры на основе HSL
     class MaterialThemeGenerator {
-        constructor(rootSelector = ':root') {
-            this.root = document.querySelector(rootSelector);
-        }
-
-        hexToHsl(hex) {
-            hex = hex.replace(/^#/, '');
-            let r = parseInt(hex.substring(0, 2), 16) / 255;
-            let g = parseInt(hex.substring(2, 4), 16) / 255;
-            let b = parseInt(hex.substring(4, 6), 16) / 255;
-
-            let max = Math.max(r, g, b), min = Math.min(r, g, b);
-            let h, s, l = (max + min) / 2;
-
-            if (max === min) {
-                h = s = 0;
-            } else {
-                let d = max - min;
-                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-                switch (max) {
-                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-                    case g: h = (b - r) / d + 2; break;
-                    case b: h = (r - g) / d + 4; break;
-                }
-                h /= 6;
-            }
-
-            return {
-                h: Math.round(h * 360),
-                s: Math.round(s * 100),
-                l: Math.round(l * 100)
-            };
-        }
-
-        applyTheme(hexColor) {
-            const { h, s, l } = this.hexToHsl(hexColor);
-
-            const theme = {
-                '--md-sys-color-primary': `hsl(${h}, ${s}%, ${Math.min(l, 50)}%)`,
-                '--md-sys-color-on-primary': '#ffffff',
-                '--md-sys-color-primary-container': `hsl(${h}, ${Math.min(s, 50)}%, 93%)`,
-                '--md-sys-color-on-primary-container': `hsl(${h}, ${s}%, 15%)`,
-                
-                '--md-sys-color-secondary': `hsl(${h}, ${Math.max(s - 30, 10)}%, ${Math.min(l + 5, 60)}%)`,
-                '--md-sys-color-on-secondary': '#ffffff',
-                '--md-sys-color-secondary-container': `hsl(${h}, ${Math.max(s - 35, 10)}%, 95%)`,
-                '--md-sys-color-on-secondary-container': `hsl(${h}, ${Math.max(s - 20, 15)}%, 20%)`,
-                
-                '--md-sys-color-surface': `hsl(${h}, 12%, 98%)`,
-                '--md-sys-color-on-surface': `hsl(${h}, 12%, 10%)`,
-                '--md-sys-color-surface-variant': `hsl(${h}, 16%, 94%)`,
-                '--md-sys-color-on-surface-variant': `hsl(${h}, 12%, 30%)`,
-                
-                '--md-sys-color-background': `hsl(${h}, 12%, 98%)`,
-                '--md-sys-color-on-background': `hsl(${h}, 12%, 10%)`,
-                
-                '--md-sys-color-outline': `hsl(${h}, 10%, 50%)`,
-                '--md-sys-color-outline-variant': `hsl(${h}, 10%, 86%)`
-            };
-
-            Object.entries(theme).forEach(([property, value]) => {
-                this.root.style.setProperty(property, value);
-            });
-            try {
-                localStorage.setItem('theme-color', hexColor);
-            } catch (e) {}
-        }
+        applyTheme(color) { window.SiteAppearance.applyColor(color); }
     }
 
     const Router = {

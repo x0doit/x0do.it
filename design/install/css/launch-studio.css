@@ -89,7 +89,7 @@ a {
     height: var(--launch-header-height);
     padding: 0 max(24px, calc((100vw - 1280px) / 2));
     border-bottom: 1px solid var(--launch-line);
-    background: rgba(251, 250, 252, .96);
+    background: color-mix(in srgb, var(--launch-canvas) 96%, transparent);
     backdrop-filter: blur(18px);
 }
 
@@ -163,7 +163,7 @@ a {
 .launch-step.is-active {
     border-color: var(--launch-accent);
     background: var(--launch-accent);
-    color: #fff;
+    color: var(--md-sys-color-on-primary);
 }
 
 .launch-step span {
@@ -325,7 +325,7 @@ a {
 .launch-choice.is-selected::after {
     border-color: var(--launch-accent);
     background: var(--launch-accent);
-    color: #fff;
+    color: var(--md-sys-color-on-primary);
 }
 
 .launch-choice > i {
@@ -382,7 +382,7 @@ a {
 
 .launch-panel label > span,
 .launch-list-row label > span {
-    color: #514a55;
+    color: var(--launch-muted);
     font-size: 12px;
     font-weight: 700;
 }
@@ -411,14 +411,14 @@ a {
 
 .launch-panel input::placeholder,
 .launch-panel textarea::placeholder {
-    color: #aaa3ad;
+    color: var(--launch-subtle);
     opacity: 1;
 }
 
 .launch-panel input:not([type="checkbox"]):not([type="file"]):hover,
 .launch-panel textarea:hover,
 .launch-panel select:hover {
-    border-color: #c6bcc9;
+    border-color: var(--launch-line-strong);
 }
 
 .launch-panel input:not([type="checkbox"]):not([type="file"]):focus,
@@ -582,7 +582,7 @@ label.launch-file:hover {
 label.launch-file.is-filled {
     border-style: solid;
     border-color: rgba(24, 121, 78, .34);
-    background: #f4fbf7;
+    background: color-mix(in srgb, var(--launch-success) 8%, var(--launch-surface));
 }
 
 .launch-file input[type="file"] {
@@ -713,7 +713,7 @@ label.launch-file.is-filled {
     border: 1px solid var(--launch-line-strong);
     border-radius: 999px;
     appearance: none;
-    background: #d8d2da;
+    background: var(--launch-line-strong);
     cursor: pointer;
     transition: background-color .16s ease, border-color .16s ease;
 }
@@ -844,7 +844,7 @@ label.launch-file.is-filled {
 
 .launch-icon-btn:hover {
     border-color: rgba(179, 38, 30, .28);
-    background: #fff6f5;
+    background: color-mix(in srgb, var(--launch-danger) 8%, var(--launch-surface));
     color: var(--launch-danger);
 }
 
@@ -1001,7 +1001,7 @@ label.launch-file.is-filled {
     height: var(--launch-actions-height);
     padding: 14px max(24px, calc((100vw - var(--launch-content-width)) / 2));
     border-top: 1px solid var(--launch-line);
-    background: rgba(251, 250, 252, .97);
+    background: color-mix(in srgb, var(--launch-canvas) 97%, transparent);
     backdrop-filter: blur(18px);
 }
 
@@ -1032,7 +1032,7 @@ label.launch-file.is-filled {
 
 .launch-btn.primary {
     background: var(--launch-accent);
-    color: #fff;
+    color: var(--md-sys-color-on-primary);
 }
 
 .launch-btn.primary:hover {
@@ -1062,7 +1062,7 @@ label.launch-file.is-filled {
     height: 4px;
     overflow: hidden;
     border-radius: 999px;
-    background: #ece7ef;
+    background: var(--launch-line-strong);
 }
 
 .launch-progress span {

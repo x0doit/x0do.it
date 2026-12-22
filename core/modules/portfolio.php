@@ -8,6 +8,25 @@ defined('Just') OR die('Hacking!');
 $_TITLE = $config['title'];
 
 $owner = site_owner_profile();
+foreach ([
+    'hero_greeting' => 'Привет,',
+    'hero_intro_prefix' => 'Я',
+    'intro_text' => 'Я проектирую и разрабатываю интерактивные веб-экосистемы, в которых код и дизайн дополняют друг друга. Базируясь на концептах Google Material Design 3 и Material You, я создаю интуитивно понятные интерфейсы и оптимизированную серверную архитектуру на PHP/Node.js.',
+    'about_link_text' => 'Обо мне',
+    'scroll_hint' => 'Листайте ниже',
+    'services_title' => 'Мои навыки & Услуги',
+    'theme_chips_label' => 'Акцент темы:',
+    'portfolio_title' => 'Моё портфолио',
+    'portfolio_button_text' => 'Смотреть все проекты',
+    'contact_title' => 'Обсудить проект',
+    'contact_subtitle' => 'Заполните форму ниже, чтобы запустить процесс проектирования вашей идеи',
+    'contact_name_label' => 'Ваше имя',
+    'contact_email_label' => 'Электронная почта',
+    'contact_message_label' => 'Детали вашей идеи...',
+    'contact_submit_text' => 'Отправить сообщение',
+] as $key => $source) {
+    if (isset($owner[$key])) $owner[$key] = site_stock_text((string)$owner[$key], $source);
+}
 $owner_defaults = site_default_owner_profile();
 $owner_text = function($key) use ($owner, $owner_defaults) {
     $value = trim((string)($owner[$key] ?? ''));
@@ -15,6 +34,22 @@ $owner_text = function($key) use ($owner, $owner_defaults) {
 };
 $owner_stats = site_owner_stats();
 $owner_services = site_owner_services();
+foreach ($owner_stats as &$stat) {
+    foreach (['Лет коммерческого опыта', 'Реализованных проектов', 'Позитивных отзывов'] as $source) {
+        $stat['label'] = site_stock_text((string)$stat['label'], $source);
+    }
+}
+unset($stat);
+foreach ($owner_services as &$service) {
+    foreach ([
+        'Я создаю адаптивные интерфейсы с акцентом на удобство пользователя. От проектирования вайрфреймов в Figma до построения гибких дизайн-систем с интерактивными Material-компонентами и плавными микро-анимациями.',
+        'Интеграция интерактивного фронтенда с использованием современных стандартов: семантический HTML5, сложные CSS Grid/Flexbox макеты, чистый JS (ES6+), а также реактивные фреймворки (Next.js, Vite). Особое внимание уделяю скорости загрузки и оптимизации рендеринга.',
+        'Разработка серверной части с использованием ООП, MVC и современных паттернов. Проектирование RESTful API, интеграция с реляционными (MySQL, PostgreSQL) и нереляционными БД, кэширование через Redis и контейнеризация в Docker.'
+    ] as $source) {
+        $service['descr'] = site_stock_text((string)$service['descr'], $source);
+    }
+}
+unset($service);
 
 $projects = [];
 foreach ($db->super_query("SELECT * FROM `" . DBPREFIX . "_projects` ORDER BY id DESC", true) as $project) {
@@ -143,7 +178,7 @@ foreach ($owner_services as $service) {
 
     $servicesHtml .= '<div class="accordion">';
     $servicesHtml .= '<button type="button" class="accordion-btn" data-accordion-toggle aria-expanded="false" aria-controls="' . htmlspecialchars($collapseId, ENT_QUOTES, 'UTF-8') . '">';
-    $servicesHtml .= '<span class="accordion-number">' . htmlspecialchars($number, ENT_QUOTES, 'UTF-8') . '</span>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+    $servicesHtml .= '<span class="accordion-number">' . htmlspecialchars($number, ENT_QUOTES, 'UTF-8') . '</span><span class="accordion-title">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</span>';
     $servicesHtml .= '<svg class="accordion-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M7 17L17 7M7 7h10v10"/></svg>';
     $servicesHtml .= '</button>';
     $servicesHtml .= '<div class="accordion-collapse" id="' . htmlspecialchars($collapseId, ENT_QUOTES, 'UTF-8') . '"><div class="accordion-content-inner">';

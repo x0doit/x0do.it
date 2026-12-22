@@ -23,6 +23,7 @@ $_TIME = time();
 
 try {
     site_hydrate_runtime_config($db);
+    header('Content-Language: ' . site_locale());
 } catch (Throwable $e) {
     error_log('Unable to load site settings: ' . $e->getMessage());
     http_response_code(503);

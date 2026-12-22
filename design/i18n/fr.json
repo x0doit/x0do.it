@@ -1,4 +1,9 @@
 {
+  "Автоматически": "Automatique",
+  "Оформление": "Apparence",
+  "Светлая": "Clair",
+  "Тёмная": "Sombre",
+  "При смене языка несохранённые изменения будут потеряны. Продолжить?": "Changer de langue annulera les modifications non enregistrées. Continuer ?",
   ") | Профиль пользователя": "Le profil de l’utilisateur",
   ", чтобы оставлять комментарии и отзывы к статьям.": "Pour laisser des commentaires et des commentaire sur les articles.",
   "0 изображений": "0 images",

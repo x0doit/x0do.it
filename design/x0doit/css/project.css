@@ -282,7 +282,7 @@
     .gallery-zoom-overlay {
         position: absolute;
         inset: 0;
-        background-color: rgba(123, 81, 153, 0.4);
+        background-color: color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
         display: flex;
         align-items: center;
         justify-content: center;

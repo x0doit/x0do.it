@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+require __DIR__ . '/sign.php';
+require __DIR__ . '/sync.php';
+
+function check(bool $condition, string $message): void {
+    if (!$condition) release_fail($message);
+}
+
+function rejects(callable $fn, string $message): void {
+    try { $fn(); } catch (Throwable) { return; }
+    release_fail($message);
+}
+
+$root = realpath($argv[1] ?? '');
+if (!$root || iterator_count(new FilesystemIterator($root, FilesystemIterator::SKIP_DOTS))) release_fail('Use an empty test directory');
+$pair = sodium_crypto_sign_keypair();
+$secret = sodium_crypto_sign_secretkey($pair);
+$key = base64_encode(sodium_crypto_sign_publickey($pair));
+$path = 'design/x0doit/css/layout.css';
+$baseline = str_repeat('0', 64);
+$assets = [];
+$makeRelease = static function (string $from, string $to, string $content) use ($root, $secret, $path, $baseline, &$assets): array {
+    $stem = $from . '--' . $to;
+    $zip = new ZipArchive();
+    $zip->open($root . '/' . $stem . '.zip', ZipArchive::CREATE | ZipArchive::EXCL);
+    $zip->addFromString($path, $content);
+    $zip->close();
+    $bytes = file_get_contents($root . '/' . $stem . '.zip');
+    $manifest = sign_envelope([
+        'format' => 1, 'from' => $from, 'version' => $to, 'schema' => 1,
+        'size' => strlen($bytes), 'sha256' => hash('sha256', $bytes),
+        'files' => [$path => ['old' => $baseline, 'new' => hash('sha256', $content)]],
+    ], $secret);
+    $entries = [];
+    foreach (['.zip' => $bytes, '.json' => $manifest] as $extension => $data) {
+        $name = $stem . $extension;
+        $assets[$name] = $data;
+        $entries[] = ['name' => $name, 'state' => 'uploaded', 'size' => strlen($data), 'digest' => 'sha256:' . hash('sha256', $data)];
+    }
+    return ['tag_name' => 'v' . $to, 'assets' => $entries];
+};
+$fetch = static function ($release, $asset, $limit) use (&$assets) {
+    $bytes = $assets[$asset['name']];
+    check(strlen($bytes) <= $limit, 'Limit exceeded');
+    return $bytes;
+};
+$from = '0.1.1-rc.3';
+$first = '0.1.1-rc.4';
+$second = '0.1.1-rc.5';
+$r1 = $makeRelease($from, $first, 'first');
+$r2 = $makeRelease($from, $second, 'second');
+$base = ['tag_name' => 'v' . $from, 'assets' => []];
+mkdir($root . '/stable');
+$dir = $root . '/stable';
+check(synchronize([$from => $base, $first => $r1], $dir, $fetch, $key) === 1, 'First sync failed');
+check(synchronize([$from => $base, $first => $r1], $dir, $fetch, $key) === 0, 'Sync is not idempotent');
+check(synchronize([$from => $base, $first => $r1, $second => $r2], $dir, $fetch, $key) === 1, 'Upgrade sync failed');
+$latest = file_get_contents($dir . '/' . $from . '.json');
+check(verify_manifest($latest, $from, $second, $key)['version'] === $second, 'Latest version not served');
+check(is_file($dir . '/' . $from . '--' . $first . '.zip'), 'Older ZIP removed');
+check(synchronize([$from => $base, $first => $r1], $dir, $fetch, $key) === 0, 'Downgrade allowed');
+check(file_get_contents($dir . '/' . $from . '.json') === $latest, 'Downgrade modified manifest');
+rejects(fn() => verify_manifest($latest, $from, $second, RELEASE_KEY), 'Wrong signing key accepted');
+rejects(fn() => verify_manifest($latest, $from, $first, $key), 'Wrong target accepted');
+check(!compatible_channel('0.1.0', $second), 'Stable to RC accepted');
+check(compatible_channel($second, '0.1.1'), 'RC to stable rejected');
+check(expected_changes(['core/config/db.php' => 'a'], ['core/config/db.php' => 'b']) === null, 'Runtime path accepted');
+check(expected_changes(['core/config/content/en.json' => 'a'], ['core/config/content/en.json' => 'b']) === null, 'Content path accepted');
+check(expected_changes(['core/install/schema.php' => 'a'], ['core/install/schema.php' => 'b']) === null, 'Schema change accepted');
+mkdir($root . '/broken');
+$bad = $assets[$from . '--' . $second . '.zip'];
+$assets[$from . '--' . $second . '.zip'] = 'tampered';
+rejects(fn() => synchronize([$from => $base, $second => $r2], $root . '/broken', $fetch, $key), 'Damaged archive accepted');
+check(!is_file($root . '/broken/' . $from . '.json'), 'Manifest exposed before archive verification');
+$assets[$from . '--' . $second . '.zip'] = $bad;
+$envelope = json_decode($latest, true);
+$payload = json_decode(base64_decode($envelope['payload']), true);
+$payload['files']['uploads/private.png'] = ['old' => null, 'new' => $baseline];
+rejects(fn() => verify_manifest(sign_envelope($payload, $secret), $from, $second, $key), 'Signed upload path accepted');
+echo "Release synchronization tests passed.\n";

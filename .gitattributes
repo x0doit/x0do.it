@@ -12,3 +12,5 @@
 /AGENTS.md export-ignore
 /docs export-ignore
 /core/update/package.php export-ignore
+/.github export-ignore
+/tools export-ignore

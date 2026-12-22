@@ -68,7 +68,11 @@ try {
         $zip = new ZipArchive();
         if ($zip->open($temporary, ZipArchive::CREATE | ZipArchive::EXCL) !== true) throw new RuntimeException('Cannot create update archive');
         foreach ($files as $path => $hashes) {
-            if ($hashes['new'] !== null && !$zip->addFile($next . '/' . $path, $path)) throw new RuntimeException('Cannot add ' . $path);
+            if ($hashes['new'] !== null) {
+                if (!$zip->addFile($next . '/' . $path, $path) || !$zip->setMtimeName($path, 315532800)) {
+                    throw new RuntimeException('Cannot add ' . $path);
+                }
+            }
         }
         if (!array_filter($files, static fn ($item) => $item['new'] !== null)) throw new RuntimeException('At least one replacement or new file is required');
         if (!$zip->close() || filesize($temporary) > UPDATE_MAX_ZIP) throw new RuntimeException('Cannot finalize update archive');

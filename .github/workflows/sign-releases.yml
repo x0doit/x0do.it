@@ -1,0 +1,54 @@
+name: Sign engine updates
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version without v
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signed-engine-releases
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: github.repository == 'x0doit/x0do.it' && (github.event_name == 'release' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: update-signing
+    steps:
+      - name: Check out trusted release tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify runtime
+        run: |
+          if ! php -r 'foreach (["sodium", "curl", "zip"] as $e) if (!extension_loaded($e)) exit(1);'; then
+            sudo apt-get update
+            sudo apt-get install -y php-cli php-curl php-zip
+          fi
+          php -r 'foreach (["sodium", "curl", "zip"] as $e) if (!extension_loaded($e)) exit(1);'
+      - name: Test release tooling
+        run: |
+          scratch="$(mktemp -d)"
+          php tools/releases/test.php "$scratch"
+      - name: Build and publish signed transitions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          MANUAL_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="${MANUAL_VERSION:-${RELEASE_TAG#v}}"
+          scratch="$(mktemp -d)"
+          trap 'rm -rf -- "$scratch"' EXIT
+          php tools/releases/sign.php "$version" "$scratch"

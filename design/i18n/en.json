@@ -1,4 +1,11 @@
 {
+  "PHP-пул сайта не разрешает запуск проверки обновления.": "The site's PHP pool does not permit the update health check.",
+  "PHP CLI недоступен из веб-пула. Проверьте open_basedir и права запуска.": "PHP CLI is unavailable from the web pool. Check open_basedir and execution permissions.",
+  "Не удалось создать временный каталог проверки.": "Cannot create a temporary check directory.",
+  "Не удалось запустить проверку PHP CLI.": "Cannot start the PHP CLI health check.",
+  "Проверка PHP CLI превысила время ожидания.": "The PHP CLI check timed out.",
+  "PHP CLI не прошёл проверку работоспособности сайта.": "PHP CLI failed the site's health check.",
+  "Не удалось выполнить предварительную проверку обновления.": "The update preflight could not be completed.",
   "Автоматически": "Automatic",
   "Оформление": "Appearance",
   "Светлая": "Light",

@@ -18,7 +18,11 @@ if ($is_update_tab) {
         exit;
     }
     require_once ROOT_DIR . '/core/update/panel.php';
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') update_panel_post();
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        require_once ROOT_DIR . '/core/cpanel/update_preflight.php';
+        cpanel_update_request_preflight();
+        update_panel_post();
+    }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

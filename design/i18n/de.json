@@ -1,4 +1,11 @@
 {
+  "PHP-пул сайта не разрешает запуск проверки обновления.": "Der PHP-Pool der Website erlaubt die Update-Prüfung nicht.",
+  "PHP CLI недоступен из веб-пула. Проверьте open_basedir и права запуска.": "PHP CLI ist aus dem Web-Pool nicht verfügbar. Prüfe open_basedir und Ausführungsrechte.",
+  "Не удалось создать временный каталог проверки.": "Das temporäre Prüfverzeichnis konnte nicht erstellt werden.",
+  "Не удалось запустить проверку PHP CLI.": "Die PHP-CLI-Prüfung konnte nicht gestartet werden.",
+  "Проверка PHP CLI превысила время ожидания.": "Zeitüberschreitung bei der PHP-CLI-Prüfung.",
+  "PHP CLI не прошёл проверку работоспособности сайта.": "PHP CLI hat die Funktionsprüfung der Website nicht bestanden.",
+  "Не удалось выполнить предварительную проверку обновления.": "Die Vorprüfung des Updates konnte nicht abgeschlossen werden.",
   "Автоматически": "Automatisch",
   "Оформление": "Darstellung",
   "Светлая": "Hell",

@@ -9,7 +9,7 @@
 A self-hosted portfolio and publishing engine built with PHP, MySQL, and a Material-inspired interface.
 
 [![GitHub stars](https://img.shields.io/github/stars/x0doit/x0do.it?style=for-the-badge&logo=github&color=8152a3)](https://github.com/x0doit/x0do.it/stargazers)
-[![Release](https://img.shields.io/badge/release-0.1.1--rc.5-8152a3?style=for-the-badge&logo=github)](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.5)
+[![Release](https://img.shields.io/badge/release-0.1.1--rc.6-8152a3?style=for-the-badge&logo=github)](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.6)
 [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
 [![MySQL](https://img.shields.io/badge/MySQL-8%2B-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -17,7 +17,7 @@ A self-hosted portfolio and publishing engine built with PHP, MySQL, and a Mater
 
 [English](README.md) · [Русский](docs/i18n/README.ru.md) · [Українська](docs/i18n/README.uk.md) · [Español](docs/i18n/README.es.md) · [Deutsch](docs/i18n/README.de.md) · [Français](docs/i18n/README.fr.md) · [简体中文](docs/i18n/README.zh-CN.md)
 
-**[Download the pre-release](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.5)** · [Installation](#quick-start) · [Contributing](#contribute) · [License](LICENSE)
+**[Download the pre-release](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.6)** · [Installation](#quick-start) · [Contributing](#contribute) · [License](LICENSE)
 
 Created by **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
@@ -71,7 +71,7 @@ x0do.it brings a personal portfolio, blog, accounts, comments and a dedicated co
 
 ### Install
 
-1. Download [x0do.it-v0.1.1-rc.5.zip](https://github.com/x0doit/x0do.it/releases/download/v0.1.1-rc.5/x0do.it-v0.1.1-rc.5.zip).
+1. Download [x0do.it-v0.1.1-rc.6.zip](https://github.com/x0doit/x0do.it/releases/download/v0.1.1-rc.6/x0do.it-v0.1.1-rc.6.zip).
 2. Extract its contents into an empty website document root.
 3. Configure your web server to route application requests to `index.php` and installation requests to `install.php`. Deny direct HTTP access to `core/` and private dotfiles. Apache rules are included.
 4. Open `/install` and follow Launch Studio. Choose guided setup or quick launch.
@@ -126,7 +126,7 @@ For deployment, configure the public host, allowed origins and port using the se
 The primary owner can open **Settings → Updates**, check the release channel and apply a signed package. No GitHub token or scheduled worker is required. The current format keeps local configuration, media and database content unchanged; schema and Node.js runtime updates are outside its current scope.
 
 > [!NOTE]
-> This is a pre-release. The one-click mechanism has been tested on isolated installations, including rollback after a failed or interrupted update. The public delivery channel at `updates.x0do.it` is not active yet.
+> The public delivery channel at `updates.x0do.it` is active. The rc.4 to rc.5 one-click update has been verified on the running x0do.it website. PHP CLI must be executable from the site's web PHP pool; configure hosting permissions deliberately. This remains a pre-release.
 
 Back up your database and media together before upgrading a production installation.
 

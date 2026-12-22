@@ -1,4 +1,11 @@
 {
+  "PHP-пул сайта не разрешает запуск проверки обновления.": "Le pool PHP du site ne permet pas la vérification de la mise à jour.",
+  "PHP CLI недоступен из веб-пула. Проверьте open_basedir и права запуска.": "PHP CLI est inaccessible depuis le pool web. Vérifiez open_basedir et les droits d'exécution.",
+  "Не удалось создать временный каталог проверки.": "Impossible de créer le répertoire temporaire de vérification.",
+  "Не удалось запустить проверку PHP CLI.": "Impossible de lancer la vérification PHP CLI.",
+  "Проверка PHP CLI превысила время ожидания.": "La vérification PHP CLI a dépassé le délai imparti.",
+  "PHP CLI не прошёл проверку работоспособности сайта.": "PHP CLI a échoué à la vérification du site.",
+  "Не удалось выполнить предварительную проверку обновления.": "Impossible de terminer la vérification préalable de la mise à jour.",
   "Автоматически": "Automatique",
   "Оформление": "Apparence",
   "Светлая": "Clair",

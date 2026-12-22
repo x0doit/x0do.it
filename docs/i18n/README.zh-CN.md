@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.1.1--rc.5-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.5) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.1.1--rc.6-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.6) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/zh-CN/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -42,11 +42,11 @@ x0do.it 是基于 PHP 和 MySQL 的自托管作品集与博客引擎，界面采
 3. 打开 `/install`，完成 Launch Studio 并创建所有者账号。
 4. 登录后打开 `/cpanel` 管理网站。
 
-**[x0do.it-v0.1.1-rc.5.zip](https://github.com/x0doit/x0do.it/releases/download/v0.1.1-rc.5/x0do.it-v0.1.1-rc.5.zip)**
+**[x0do.it-v0.1.1-rc.6.zip](https://github.com/x0doit/x0do.it/releases/download/v0.1.1-rc.6/x0do.it-v0.1.1-rc.6.zip)**
 
 ## 更新
 
-站点所有者可以安装签名更新包，无需手动上传 ZIP 或配置 cron。该功能已在独立安装环境中测试。updates.x0do.it 发布渠道尚未启用。当前格式不涵盖数据库结构或 Node.js 运行时更新。更新需要 cURL、Sodium、ZIP、PHP CLI 和写入权限。
+站点所有者可以安装签名更新包，无需手动上传 ZIP 或配置 cron。updates.x0do.it 更新渠道已启用，rc.4 到 rc.5 的更新已在运行中的 x0do.it 网站上验证。当前格式不涵盖数据库结构或 Node.js 运行时更新。更新需要 cURL、Sodium、ZIP、PHP CLI 和写入权限。
 
 ## 贡献与许可证
 

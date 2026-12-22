@@ -9,9 +9,9 @@ ob_implicit_flush(0);
 define('Just', true);
 define('ROOT_DIR', __DIR__);
 define('CORE_DIR', ROOT_DIR . '/core');
+require CORE_DIR . '/update/gate.php';
 require CORE_DIR . '/config/i18n.php';
 site_locale_init();
-require CORE_DIR . '/update/gate.php';
 
 include CORE_DIR . '/config/config.php';
 include CORE_DIR . '/config/functions.php';

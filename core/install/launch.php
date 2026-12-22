@@ -409,6 +409,17 @@ if (!function_exists('launch_save_initial_content')) {
     }
 }
 
+function launch_update_readiness_html(): string {
+    require_once ROOT_DIR . '/core/update/common.php';
+    $issues = update_host_issues();
+    $message = $issues
+        ? tr('Для автоматических обновлений проверьте хостинг:') . ' ' . implode(', ', $issues)
+        : tr('Основные требования выполнены. PHP CLI не требуется.');
+    return '<div><dt>' . tr_html('Обновления') . '</dt><dd class="' .
+        ($issues ? 'launch-readiness-warning' : 'launch-readiness-ready') . '">' .
+        launch_e($message) . '</dd></div>';
+}
+
 if (!function_exists('launch_render_page')) {
     function launch_render_page($installed) {
         $css_version = (string)filemtime(launch_root() . '/design/install/css/launch-studio.css');
@@ -429,6 +440,7 @@ if (!function_exists('launch_render_page')) {
         }
 
         $vars += [
+            'update_readiness' => launch_update_readiness_html(),
             'services_rows' => launch_default_services_html(),
             'empty_service' => launch_service_row_html(0),
             'stats_rows' => launch_default_stats_html(),

@@ -1,4 +1,8 @@
 {
+  "Для автоматических обновлений проверьте хостинг:": "Comprueba los requisitos del alojamiento para actualizaciones automáticas:",
+  "Основные требования выполнены. PHP CLI не требуется.": "Requisitos básicos cumplidos. No se necesita PHP CLI.",
+  "Для обновлений необходимы расширения PHP: cURL, Sodium, ZIP, Tokenizer.": "Las actualizaciones requieren cURL, Sodium, ZIP y Tokenizer de PHP.",
+  "Файл движка изменён локально:": "Archivo del motor modificado localmente:",
   "PHP-пул сайта не разрешает запуск проверки обновления.": "El pool PHP del sitio no permite la comprobación de la actualización.",
   "PHP CLI недоступен из веб-пула. Проверьте open_basedir и права запуска.": "PHP CLI no está disponible desde el pool web. Comprueba open_basedir y los permisos de ejecución.",
   "Не удалось создать временный каталог проверки.": "No se pudo crear el directorio temporal de comprobación.",

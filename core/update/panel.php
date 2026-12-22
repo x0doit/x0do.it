@@ -30,7 +30,6 @@ function update_panel_start(string $id): never {
     if (ini_get('opcache.enable') && !ini_get('opcache.validate_timestamps')) {
         throw new RuntimeException((tr('Хостинг должен проверять изменения PHP-файлов (opcache.validate_timestamps).')));
     }
-    $cli = update_php_cli();
     $worker = update_worker_lock();
     if (!$worker) {
         echo json_encode(['status' => 'working', 'message' => (tr('Обновление уже выполняется.'))], JSON_UNESCAPED_UNICODE);
@@ -39,6 +38,7 @@ function update_panel_start(string $id): never {
     try {
         $release = update_release();
         if (!$release || !hash_equals($release['id'], $id)) throw new RuntimeException((tr('Релиз изменился. Проверьте обновления ещё раз.')));
+        cpanel_update_preflight($release);
         update_report('working', 'Запускаем обновление.');
     } catch (Throwable $error) {
         fclose($worker);
@@ -48,14 +48,8 @@ function update_panel_start(string $id): never {
     ignore_user_abort(true);
     if (is_callable('set_time_limit')) set_time_limit(180);
     update_release_traffic_guard();
-    $early = false;
-    if (is_callable('fastcgi_finish_request')) {
-        echo json_encode(['status' => 'working', 'message' => (tr('Запускаем обновление.'))], JSON_UNESCAPED_UNICODE);
-        $early = true;
-        fastcgi_finish_request();
-    }
-    $result = update_run($release, $cli, $worker);
-    if (!$early) echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    $result = update_run($release, $worker);
+    echo json_encode($result, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -102,7 +96,11 @@ function update_panel_screen(): string {
     $token = $_SESSION['update_token'] ??= bin2hex(random_bytes(32));
     $version = update_version()['version'];
     $unavailable = '';
-    try { update_configuration(); }
+    try {
+        update_configuration();
+        $issues = update_host_issues();
+        if ($issues) $unavailable = tr('Для автоматических обновлений проверьте хостинг:') . ' ' . implode(', ', $issues);
+    }
     catch (Throwable $error) {
         $unavailable = $error instanceof RuntimeException ? $error->getMessage() : (tr('Конфигурация обновлений некорректна.'));
     }

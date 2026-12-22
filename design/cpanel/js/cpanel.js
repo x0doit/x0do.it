@@ -1241,6 +1241,18 @@
         return response.json();
     }
 
+    async function finishUpdateProbe(token) {
+        // The transaction is still locked against ordinary traffic until this
+        // fresh request renders the updated public home page successfully.
+        const response = await fetch('/index.php?engine_update_probe=1', {
+            method: 'POST',
+            body: new URLSearchParams({probe: token, locale: document.documentElement.lang}),
+            cache: 'no-store',
+            redirect: 'error'
+        });
+        return response.json();
+    }
+
     async function pollUpdate(panel) {
         if (updatePolls.has(panel)) return;
         updatePolls.add(panel);
@@ -1309,7 +1321,15 @@
         check.disabled = apply.disabled = true;
         output.textContent = installing ? (window.tr("Запускаем обновление…")) : (window.tr("Проверяем обновления…"));
         try {
-            const data = await updateRequest(panel, installing ? 'apply' : 'check', apply.dataset.release);
+            let data = await updateRequest(panel, installing ? 'apply' : 'check', apply.dataset.release);
+            if (data.status === 'probe' && typeof data.probe === 'string') {
+                output.textContent = (window.tr("Применяем обновление."));
+                try {
+                    data = await finishUpdateProbe(data.probe);
+                } catch {
+                    data = {status: 'working', message: window.tr("Ожидаем ответа сайта.")};
+                }
+            }
             output.textContent = data.message || '';
             if (data.version) panel.querySelector('[data-update-version]').textContent = data.version;
             apply.hidden = data.status !== 'available';

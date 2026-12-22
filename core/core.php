@@ -7,7 +7,7 @@ defined('Just') OR die('Hacking!');
 
 define('CORE_DIR', ROOT_DIR . '/core');
 
-if (session_status() === PHP_SESSION_NONE) {
+if (!defined('UPDATE_HEALTH_PROBE') && session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 

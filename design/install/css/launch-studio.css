@@ -983,6 +983,9 @@ label.launch-file.is-filled {
     font-size: 14px;
 }
 
+.launch-review .launch-readiness-warning { color: var(--launch-danger); }
+.launch-review .launch-readiness-ready { color: var(--launch-success); }
+
 .launch-review dd {
     margin: 0;
     overflow-wrap: anywhere;

@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.1.1--rc.6-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.6) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.2.0--rc.1-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.1) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/de/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -42,11 +42,11 @@ Voraussetzungen: PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache m
 3. Öffne `/install`, führe Launch Studio aus und erstelle das Inhaberkonto.
 4. Melde dich an und öffne `/cpanel`.
 
-**[x0do.it-v0.1.1-rc.6.zip](https://github.com/x0doit/x0do.it/releases/download/v0.1.1-rc.6/x0do.it-v0.1.1-rc.6.zip)**
+**[x0do.it-v0.2.0-rc.1.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.1/x0do.it-v0.2.0-rc.1.zip)**
 
 ## Updates
 
-Der Inhaber kann signierte Pakete ohne manuellen ZIP-Upload und cron installieren. Der Kanal updates.x0do.it ist aktiv; die Aktualisierung von rc.4 auf rc.5 wurde auf der laufenden Website x0do.it geprüft. Datenbankschema und Node.js-Laufzeit sind vom aktuellen Format ausgeschlossen. cURL, Sodium, ZIP, PHP CLI und Schreibrechte werden benötigt.
+Der Inhaber kann signierte Pakete ohne manuellen ZIP-Upload und cron installieren. Der Kanal updates.x0do.it ist aktiv; die Aktualisierung von rc.4 auf rc.5 wurde auf der laufenden Website x0do.it geprüft. Datenbankschema und Node.js-Laufzeit sind vom aktuellen Format ausgeschlossen. Benötigt werden cURL, Sodium, ZIP, Tokenizer und Schreibrechte. Ab Version 0.2 benötigt der Updater keine PHP CLI.
 
 ## Beiträge und Lizenz
 

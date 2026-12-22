@@ -39,7 +39,7 @@ function update_remove_work(string $dir): void {
 
 function update_stage(array $release): void {
     $work = update_work();
-    $available = @disk_free_space(update_state_dir());
+    $available = is_callable('disk_free_space') ? @disk_free_space(update_state_dir()) : false;
     if ($available !== false && $available < $release['size'] + 2 * UPDATE_MAX_EXPANDED) {
         throw new RuntimeException('Insufficient space for staging and rollback');
     }
@@ -87,6 +87,7 @@ function update_stage(array $release): void {
     } finally {
         $zip->close();
     }
+    if ($remaining) throw new RuntimeException('Missing archive entry');
 }
 
 function update_target(string $path): string {
@@ -109,6 +110,7 @@ function update_backup(array $release): array {
     foreach ($release['files'] as $path => $hashes) {
         $destination = update_target($path);
         if (file_exists($destination) && !is_file($destination)) throw new RuntimeException('Invalid destination type');
+        clearstatcache(true, $destination);
         $current = is_file($destination) ? hash_file('sha256', $destination) : null;
         if ($current !== $hashes['old']) throw new RuntimeException('Locally modified file: ' . $path);
         if ($current !== null) {
@@ -132,41 +134,7 @@ function update_apply(array $changes): void {
             update_mkdir(dirname($destination));
             update_write($destination, file_get_contents(update_work() . '/next/' . $path));
         }
-    }
-}
-
-function update_php_cli(): string {
-    if (is_callable('proc_open') && is_callable('proc_terminate') && is_callable('proc_close')) {
-        $name = PHP_OS_FAMILY === 'Windows' ? 'php.exe' : 'php';
-        $candidates = PHP_SAPI === 'cli-server' ? [PHP_BINARY] : [];
-        $candidates[] = PHP_BINDIR . '/' . $name;
-        $candidates[] = dirname(PHP_BINARY) . '/' . $name;
-        foreach ($candidates as $path) {
-            if (is_file($path) && is_executable($path)) return $path;
-        }
-    }
-    throw new RuntimeException((tr('Хостинг не позволяет запустить проверку PHP. Файлы сайта не изменены.')));
-}
-
-function update_health(string $cli): void {
-    $pipes = [];
-    $process = proc_open([$cli, __DIR__ . '/health.php'], [
-        0 => ['pipe', 'r'],
-        1 => ['file', update_work() . '/probe.out', 'w'],
-        2 => ['file', update_work() . '/probe.err', 'w'],
-    ], $pipes, ROOT_DIR);
-    if (!is_resource($process)) throw new RuntimeException('Cannot start health check');
-    fclose($pipes[0]);
-    $deadline = microtime(true) + 15;
-    do {
-        $result = proc_get_status($process);
-        if (!$result['running']) break;
-        usleep(100000);
-    } while (microtime(true) < $deadline);
-    if ($result['running']) proc_terminate($process);
-    proc_close($process);
-    if ($result['running'] || $result['exitcode'] !== 0 || file_get_contents(update_work() . '/probe.out') !== 'OK') {
-        throw new RuntimeException('Updated engine did not pass its launch check');
+        clearstatcache(true, $destination);
     }
 }
 

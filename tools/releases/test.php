@@ -69,6 +69,8 @@ check(compatible_channel($second, '0.1.1'), 'RC to stable rejected');
 check(expected_changes(['core/config/db.php' => 'a'], ['core/config/db.php' => 'b']) === null, 'Runtime path accepted');
 check(expected_changes(['core/config/content/en.json' => 'a'], ['core/config/content/en.json' => 'b']) === null, 'Content path accepted');
 check(expected_changes(['core/install/schema.php' => 'a'], ['core/install/schema.php' => 'b']) === null, 'Schema change accepted');
+check(expected_changes(['core/update/runner.php' => 'a'], ['core/update/runner.php' => 'b']) === null, 'Updater bootstrap change accepted');
+check(expected_changes(['index.php' => 'a', $path => 'a'], ['index.php' => 'b', $path => 'b']) === null, 'Entry point change accepted');
 mkdir($root . '/broken');
 $bad = $assets[$from . '--' . $second . '.zip'];
 $assets[$from . '--' . $second . '.zip'] = 'tampered';

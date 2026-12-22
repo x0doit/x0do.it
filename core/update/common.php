@@ -36,6 +36,25 @@ function update_version(): array {
     return update_json(__DIR__ . '/version.json');
 }
 
+function update_host_issues(): array {
+    $issues = [];
+    foreach (['curl', 'sodium', 'zip', 'tokenizer'] as $extension) {
+        if (!extension_loaded($extension)) $issues[] = $extension;
+    }
+    foreach (['flock', 'rename', 'random_bytes'] as $function) {
+        if (!is_callable($function)) $issues[] = $function;
+    }
+    if (ini_get('opcache.enable') && !ini_get('opcache.validate_timestamps')) $issues[] = 'opcache.validate_timestamps';
+    foreach (['core/config', 'core/update', 'core/update/version.json', 'core/admin', 'core/classes', 'core/cpanel',
+        'core/install', 'core/modules', 'design/cpanel', 'design/install', 'design/x0doit', 'design/i18n'] as $path) {
+        if (!is_writable(ROOT_DIR . '/' . $path)) $issues[] = $path;
+    }
+    if (!is_writable(ROOT_DIR . '/core/core.php')) $issues[] = 'core/core.php';
+    if (is_dir(update_state_dir()) && !is_writable(update_state_dir())) $issues[] = 'core/config/update-state';
+    if (is_dir(ROOT_DIR . '/.git') || is_file(ROOT_DIR . '/.git')) $issues[] = '.git';
+    return $issues;
+}
+
 function update_version_valid(mixed $version): bool {
     return is_string($version) && preg_match('/^\d+\.\d+\.\d+(?:-rc\.\d+)?$/D', $version) === 1;
 }
@@ -52,8 +71,11 @@ function update_configuration(): array {
     if (is_dir(ROOT_DIR . '/.git') || is_file(ROOT_DIR . '/.git')) {
         throw new RuntimeException((tr('Автообновление недоступно в рабочей копии Git.')));
     }
-    if (!extension_loaded('curl') || !extension_loaded('sodium') || !extension_loaded('zip')) {
-        throw new RuntimeException((tr('Требуются расширения PHP cURL, Sodium и ZIP.')));
+    if (!extension_loaded('curl') || !extension_loaded('sodium') || !extension_loaded('zip') || !extension_loaded('tokenizer')) {
+        throw new RuntimeException(tr('Для обновлений необходимы расширения PHP: cURL, Sodium, ZIP, Tokenizer.'));
+    }
+    if (!is_callable('token_get_all')) {
+        throw new RuntimeException(tr('Для обновлений необходимы расширения PHP: cURL, Sodium, ZIP, Tokenizer.'));
     }
     $config = update_json(__DIR__ . '/channel.json');
     $key = base64_decode($config['public_key'] ?? '', true);

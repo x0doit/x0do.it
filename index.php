@@ -10,9 +10,10 @@ ob_implicit_flush(0);
 // Константы ядра
 define('Just', true);
 define('ROOT_DIR', __DIR__);
+define('UPDATE_WEB_ENTRY', true);
+require ROOT_DIR . '/core/update/gate.php';
 require ROOT_DIR . '/core/config/i18n.php';
 site_locale_init();
-require ROOT_DIR . '/core/update/gate.php';
 
 if (is_file(ROOT_DIR . '/core/config/install.pending')) {
     http_response_code(503);
@@ -109,4 +110,11 @@ if (ajaxCheck()) {
 // Очистка и закрытие ресурсов
 $tpl->clear();
 $db->close();
+if (isset($GLOBALS['update_probe'])) {
+    while (ob_get_level() > 1) ob_end_flush();
+    $result = json_decode((string)ob_get_contents(), true);
+    $code = http_response_code();
+    update_finish_probe(($code === false || $code === 200) && is_array($result) &&
+        is_string($result['content'] ?? null) && trim($result['content']) !== '');
+}
 ?>

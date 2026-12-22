@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.1.1--rc.6-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.1.1-rc.6) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.2.0--rc.1-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.1) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/ru/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -42,11 +42,11 @@ x0do.it — автономный движок портфолио и блога �
 3. Откройте `/install`, пройдите Launch Studio и создайте владельца.
 4. Войдите в аккаунт и откройте `/cpanel`.
 
-**[x0do.it-v0.1.1-rc.6.zip](https://github.com/x0doit/x0do.it/releases/download/v0.1.1-rc.6/x0do.it-v0.1.1-rc.6.zip)**
+**[x0do.it-v0.2.0-rc.1.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.1/x0do.it-v0.2.0-rc.1.zip)**
 
 ## Обновления
 
-Владелец может устанавливать подписанные пакеты без ручного ZIP и cron. Канал updates.x0do.it работает; обновление с rc.4 до rc.5 проверено на действующем сайте x0do.it. Изменения схемы БД и Node.js не входят в текущий формат. Для обновлений нужны cURL, Sodium, ZIP, PHP CLI и права записи.
+Владелец может устанавливать подписанные пакеты без ручного ZIP и cron. Канал updates.x0do.it работает; обновление с rc.4 до rc.5 проверено на действующем сайте x0do.it. Изменения схемы БД и Node.js не входят в текущий формат. Для обновлений нужны cURL, Sodium, ZIP, Tokenizer и права записи. Начиная с версии 0.2, PHP CLI не требуется.
 
 ## Участие и лицензия
 

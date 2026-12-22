@@ -221,6 +221,7 @@
                         <div><dt>{i18n:da82e80563d75a61}</dt><dd data-launch-review="url"></dd></div>
                         <div><dt>{i18n:9291e830d78d0f44}</dt><dd data-launch-review="admin_email"></dd></div>
                         <div><dt>{i18n:b3296bf68f6e407e}</dt><dd data-launch-review="db_name"></dd></div>
+                        {{update_readiness}}
                     </dl>
                 </section>
 

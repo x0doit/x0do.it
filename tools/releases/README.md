@@ -10,6 +10,8 @@ The signing workflow runs on publication and can be restarted manually for a pub
 
 Only same-schema engine changes supported by the current updater are packaged. A change to the updater bootstrap, schema, runtime service, or another unmanaged path needs a new base distribution or explicit migration support. Stable clients do not receive RC transitions.
 
+The 0.2.0 base introduces browser-driven health checks instead of process execution. Do not publish a regular delta from the 0.1.x series to this base. Existing installations must use a controlled base upgrade with backups and runtime configuration preserved.
+
 ## Delivery host
 
 Requirements: PHP CLI 8.1 or newer with cURL, Sodium and ZIP; an HTTPS static file host; outbound HTTPS access to GitHub. No GitHub secret or signing private key is needed.

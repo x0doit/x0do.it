@@ -1,5 +1,7 @@
 <?php
 
+// Legacy diagnostic entry point; normal updates use the web health probe.
+
 if (PHP_SAPI !== 'cli') exit;
 define('UPDATE_HEALTH_PROBE', true);
 $_SERVER['REQUEST_METHOD'] = 'GET';

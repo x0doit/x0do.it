@@ -839,7 +839,7 @@
                     const image = trigger.querySelector('img');
                     return {
                         src: trigger.dataset.projectLightboxSrc || '',
-                        name: trigger.dataset.projectLightboxName || (image ? image.alt : ''),
+                        name: trigger.dataset.projectLightboxName || '',
                         alt: image ? image.alt : (window.tr("Детальный просмотр"))
                     };
                 })
@@ -941,7 +941,7 @@
             this.renderProjectLightboxPeek(peekNext, normalizedIndex < total - 1 ? this.projectLightboxItems[normalizedIndex + 1] : null);
 
             if (name) {
-                name.textContent = (window.tr("Галерея"));
+                name.textContent = item.name || window.tr("Галерея");
             }
 
             if (dots) {

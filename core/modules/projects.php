@@ -7,17 +7,16 @@ defined('Just') OR die('Hacking!');
 
 $_TITLE = (tr('Все проекты | Портфолио') . ' ') . site_name();
 
-$search_query = isset($_GET['q']) ? textFilter($_GET['q'], 100) : '';
-
-// Запрос списка проектов с возможной фильтрацией
-$sql = "SELECT * FROM `" . DBPREFIX . "_projects`";
-if (!empty($search_query)) {
-    $safesearch = $db->safesql($search_query);
-    $sql .= " WHERE title LIKE '%{$safesearch}%' OR tech LIKE '%{$safesearch}%' OR category LIKE '%{$safesearch}%'";
+$search_query = site_content_query();
+$rows = $db->super_query("SELECT id, title, category, descr, full_descr, tech, image FROM `" . DBPREFIX . "_projects` ORDER BY id DESC", true);
+$projects = [];
+$db_projects = [];
+foreach ($rows as $row) {
+    $project = site_content_row('projects', $row);
+    $project['category_key'] = $row['category'];
+    $projects[] = $project;
+    if (site_content_matches($search_query, $row, $project)) $db_projects[] = $project;
 }
-$sql .= " ORDER BY id DESC";
-
-$db_projects = $db->super_query($sql, true);
 $projects_html = '';
 
 if (is_array($db_projects) && count($db_projects) > 0) {
@@ -37,7 +36,7 @@ if (is_array($db_projects) && count($db_projects) > 0) {
             }
         }
 
-        $projects_html .= '<li class="' . $p_item_class . ' ' . $layouts[$idx % 3] . '" data-category="' . htmlspecialchars($project['category'], ENT_QUOTES, 'UTF-8') . '">';
+        $projects_html .= '<li class="' . $p_item_class . ' ' . $layouts[$idx % 3] . '" data-category="category:' . htmlspecialchars($project['category_key'], ENT_QUOTES, 'UTF-8') . '">';
         $projects_html .= '  <a href="/project/' . $project['id'] . '" class="' . $g_class . '">';
         $projects_html .= '    <div class="post-item-container" style="background-image: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.55)), url(' . htmlspecialchars($project['image'], ENT_QUOTES, 'UTF-8') . '); background-size: cover; background-position: center;">';
         $projects_html .= '      <span class="post-item-icon">';
@@ -71,6 +70,7 @@ if (ajaxCheck() && isset($_GET['search_ajax'])) {
 
 $tpl->set('projects_list', [
     '{projects}' => $projects_html,
+    '{project_filters}' => site_project_filters($projects),
     '{query}' => htmlspecialchars($search_query, ENT_QUOTES, 'UTF-8')
 ], false, 'content');
 ?>

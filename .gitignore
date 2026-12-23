@@ -1,4 +1,5 @@
 /core/config/db.php
+/core/config/content/
 /core/config/install.lock
 /core/config/install.pending
 /core/config/install.mutex

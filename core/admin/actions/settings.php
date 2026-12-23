@@ -226,16 +226,42 @@ if (!function_exists('admin_save_owner_settings')) {
     }
 }
 
+// The owner form is saved in a transaction. Never recycle an ID when a row
+// moves: the site's translations refer to that ID, not its display position.
+function admin_sync_owner_rows($db, string $type, array $rows): void {
+    $table = DBPREFIX . ($type === 'stat' ? '_owner_stats' : '_owner_services');
+    $current = $db->super_query("SELECT id FROM `{$table}` ORDER BY sort_order ASC, id ASC FOR UPDATE", true);
+    $original = array_column($current, 'id');
+    $ids = admin_settings_array($type . '_id');
+    if (($_POST[$type . '_original_ids'] ?? null) !== implode(',', $original)) {
+        throw new RuntimeException(tr('Обновите страницу и попробуйте снова.'));
+    }
+    $remaining = array_fill_keys($original, true);
+    foreach ($rows as $index => $values) {
+        $id = $ids[$index] ?? null;
+        if ($id === '0') {
+            $db->query("INSERT INTO `{$table}` SET {$values}");
+        } elseif (is_string($id) && isset($remaining[$id])) {
+            $db->query("UPDATE `{$table}` SET {$values} WHERE id = " . intval($id));
+            unset($remaining[$id]);
+        } else {
+            throw new RuntimeException(tr('Обновите страницу и попробуйте снова.'));
+        }
+    }
+    if ($remaining) {
+        $db->query("DELETE FROM `{$table}` WHERE id IN (" . implode(',', array_keys($remaining)) . ")");
+    }
+}
+
 if (!function_exists('admin_replace_owner_stats')) {
     function admin_replace_owner_stats($db, $time) {
-        $ids = admin_settings_array('stat_id');
         $values = admin_settings_array('stat_value');
         $suffixes = admin_settings_array('stat_suffix');
         $labels = admin_settings_array('stat_label');
         $orders = admin_settings_array('stat_sort_order');
         $active = admin_settings_array('stat_active');
 
-        $db->query("DELETE FROM `" . DBPREFIX . "_owner_stats`");
+        $rows = [];
         foreach ($labels as $index => $label) {
             $label = trim(strip_tags((string)$label));
             if ($label === '') {
@@ -243,14 +269,14 @@ if (!function_exists('admin_replace_owner_stats')) {
             }
 
             $is_active = isset($active[$index]) ? 1 : 0;
-            $db->query("INSERT INTO `" . DBPREFIX . "_owner_stats` SET
-                value = '" . intval($values[$index] ?? 0) . "',
+            $rows[$index] = "value = '" . intval($values[$index] ?? 0) . "',
                 suffix = '" . $db->safesql(mb_substr(trim(strip_tags((string)($suffixes[$index] ?? ''))), 0, 12, 'UTF-8')) . "',
                 label = '" . $db->safesql(mb_substr($label, 0, 180, 'UTF-8')) . "',
                 sort_order = '" . intval($orders[$index] ?? (($index + 1) * 10)) . "',
                 is_active = '" . $is_active . "',
-                updated_at = '" . intval($time) . "'");
+                updated_at = '" . intval($time) . "'";
         }
+        admin_sync_owner_rows($db, 'stat', $rows);
     }
 }
 
@@ -262,7 +288,7 @@ if (!function_exists('admin_replace_owner_services')) {
         $orders = admin_settings_array('service_sort_order');
         $active = admin_settings_array('service_active');
 
-        $db->query("DELETE FROM `" . DBPREFIX . "_owner_services`");
+        $rows = [];
         foreach ($titles as $index => $title) {
             $title = trim(strip_tags((string)$title));
             if ($title === '') {
@@ -270,14 +296,14 @@ if (!function_exists('admin_replace_owner_services')) {
             }
 
             $is_active = isset($active[$index]) ? 1 : 0;
-            $db->query("INSERT INTO `" . DBPREFIX . "_owner_services` SET
-                title = '" . $db->safesql(mb_substr($title, 0, 180, 'UTF-8')) . "',
+            $rows[$index] = "title = '" . $db->safesql(mb_substr($title, 0, 180, 'UTF-8')) . "',
                 descr = '" . $db->safesql(admin_clean_multiline($descrs[$index] ?? '', 1400)) . "',
                 tags = '" . $db->safesql(admin_clean_multiline($tags[$index] ?? '', 600)) . "',
                 sort_order = '" . intval($orders[$index] ?? (($index + 1) * 10)) . "',
                 is_active = '" . $is_active . "',
-                updated_at = '" . intval($time) . "'");
+                updated_at = '" . intval($time) . "'";
         }
+        admin_sync_owner_rows($db, 'service', $rows);
     }
 }
 

@@ -62,6 +62,11 @@ class tpl {
             '{footer-copyright}' => function_exists('site_footer_copyright_html') ? site_footer_copyright_html() : '',
         ], $data);
 
+        if ($tpl === 'index') {
+            foreach (['{title}', '{description}', '{keywords}'] as $token) {
+                if (isset($data[$token])) $data[$token] = htmlspecialchars($data[$token], ENT_QUOTES, 'UTF-8');
+            }
+        }
         $this->data_replace = strtr($this->data, $data);
 
         // Тема оформления

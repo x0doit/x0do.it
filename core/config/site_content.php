@@ -166,6 +166,8 @@ if (!function_exists('site_hydrate_runtime_config')) {
         }
 
         $config['site_settings'] = $settings;
+        $translated = site_content_overrides('settings', $settings);
+        $public = $translated + $settings;
         foreach (['sname', 'title', 'descr', 'keywords', 'url', 'theme', 'charset', 'offline'] as $key) {
             if (isset($settings[$key])) {
                 $config[$key] = $settings[$key];
@@ -173,9 +175,9 @@ if (!function_exists('site_hydrate_runtime_config')) {
         }
         $config['contacts'] = [
             'email' => $settings['contact_email'] ?? '',
-            'location' => $settings['contact_location'] ?? '',
-            'slogan_title' => $settings['contact_slogan_title'] ?? '',
-            'slogan_text' => $settings['contact_slogan_text'] ?? '',
+            'location' => $public['contact_location'] ?? '',
+            'slogan_title' => $public['contact_slogan_title'] ?? '',
+            'slogan_text' => $public['contact_slogan_text'] ?? '',
         ];
         $config['assets'] = [
             'logo_image' => $settings['logo_image'] ?? '',
@@ -184,11 +186,11 @@ if (!function_exists('site_hydrate_runtime_config')) {
             'og_image' => $settings['og_image'] ?? '',
         ];
         $config['footer'] = [
-            'title' => $settings['footer_title'] ?? '',
-            'made_before' => $settings['footer_made_before'] ?? '',
+            'title' => $translated['footer_title'] ?? site_stock_text($settings['footer_title'], 'Спасибо за визит!'),
+            'made_before' => $translated['footer_made_before'] ?? site_stock_text($settings['footer_made_before'], 'Реализовано с'),
             'made_icon' => $settings['footer_made_icon'] ?? '',
-            'made_after' => $settings['footer_made_after'] ?? '',
-            'copyright_text' => $settings['footer_copyright_text'] ?? '',
+            'made_after' => $translated['footer_made_after'] ?? site_stock_text($settings['footer_made_after'], 'по спецификации MD3'),
+            'copyright_text' => $translated['footer_copyright_text'] ?? site_stock_text($settings['footer_copyright_text'], 'Все права защищены.'),
             'copyright_year' => $settings['footer_copyright_year'] ?? '',
             'auto_year' => $settings['footer_auto_year'] ?? '0',
             'show_socials' => $settings['footer_show_socials'] ?? '1',
@@ -239,7 +241,8 @@ if (!function_exists('site_hydrate_runtime_config')) {
         ];
         foreach (['title', 'descr', 'keywords'] as $config_text_key) {
             $config['_text_patterns'][$config_text_key] = (string)($settings[$config_text_key] ?? $config[$config_text_key] ?? '');
-            $config[$config_text_key] = str_replace('{sname}', site_name(), site_stock_text($config['_text_patterns'][$config_text_key], $stock_meta[$config_text_key]));
+            $pattern = $translated[$config_text_key] ?? site_stock_text($config['_text_patterns'][$config_text_key], $stock_meta[$config_text_key]);
+            $config[$config_text_key] = str_replace('{sname}', site_name(), $pattern);
         }
     }
 }
@@ -322,7 +325,7 @@ if (!function_exists('site_footer_title_html')) {
     function site_footer_title_html() {
         global $config;
 
-        $title = site_stock_text(trim((string)($config['footer']['title'] ?? '')), 'Спасибо за визит!');
+        $title = trim((string)($config['footer']['title'] ?? ''));
         return $title !== '' ? '<p class="footer-title">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</p>' : '';
     }
 }
@@ -331,8 +334,8 @@ if (!function_exists('site_footer_made_html')) {
     function site_footer_made_html() {
         global $config;
 
-        $before = site_stock_text(trim((string)($config['footer']['made_before'] ?? '')), 'Реализовано с');
-        $after = site_stock_text(trim((string)($config['footer']['made_after'] ?? '')), 'по спецификации MD3');
+        $before = trim((string)($config['footer']['made_before'] ?? ''));
+        $after = trim((string)($config['footer']['made_after'] ?? ''));
         $icon = trim((string)($config['footer']['made_icon'] ?? 'heart'));
         if ($before === '' && $after === '') {
             return '';
@@ -350,7 +353,7 @@ if (!function_exists('site_footer_copyright_html')) {
     function site_footer_copyright_html() {
         global $config;
 
-        $text = site_stock_text(trim((string)($config['footer']['copyright_text'] ?? '')), 'Все права защищены.');
+        $text = trim((string)($config['footer']['copyright_text'] ?? ''));
         $year = trim((string)($config['footer']['copyright_year'] ?? ''));
         if (($config['footer']['auto_year'] ?? '0') === '1' || $year === '') {
             $year = date('Y');

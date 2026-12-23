@@ -137,6 +137,22 @@ if (!function_exists('site_runtime_setting')) {
     }
 }
 
+function site_home_project_ids(array $projects): array {
+    $saved = json_decode(site_runtime_setting('home_project_ids'));
+    if (is_array($saved) && array_is_list($saved)) {
+        $ids = array_filter($saved, static fn($id) => is_int($id) && $id > 0);
+        return array_values(array_intersect(array_map('intval', array_column($projects, 'id')), $ids));
+    }
+
+    // Preserve the previous automatic selection until an administrator saves one.
+    usort($projects, static fn($a, $b) => intval($b['id']) <=> intval($a['id']));
+    $categories = [];
+    foreach ($projects as $project) {
+        $categories[(string)$project['category']] ??= intval($project['id']);
+    }
+    return array_values($categories);
+}
+
 if (!function_exists('site_hydrate_runtime_config')) {
     function site_hydrate_runtime_config($db) {
         global $config;

@@ -77,7 +77,7 @@ foreach ($projects as $project) {
     $projectCategoryCounts[$categoryKey] = ($projectCategoryCounts[$categoryKey] ?? 0) + 1;
 }
 
-$projectFiltersHtml = ('<button class="filter-btn active" data-filter="all">' . tr_html('Все проекты') . '</button>');
+$projectFiltersHtml = ('<button class="filter-btn active" data-filter="all">' . tr_html('Избранные проекты') . '</button>');
 foreach ($projectCategoryLabels as $categoryKey => $categoryLabel) {
     if (($projectCategoryCounts[$categoryKey] ?? 0) < 1) {
         continue;
@@ -99,22 +99,23 @@ $idx = 0;
 
 $gradients = ['gradient-2', 'gradient-3', 'gradient-1'];
 $layouts = ['tall', 'square', 'square'];
-$categoryRanks = [];
+$homeProjectIds = array_fill_keys(site_home_project_ids($projects), true);
+$featuredCount = count($homeProjectIds);
+$featuredIndex = 0;
 
 foreach ($projects as $project) {
     $categoryKey = (string)$project['category'];
-    $categoryRank = $categoryRanks[$categoryKey] ?? 0;
-    $categoryRanks[$categoryKey] = $categoryRank + 1;
-    $isAllFeatured = $categoryRank === 0;
+    $isAllFeatured = isset($homeProjectIds[$project['id']]);
 
     // Циклический выбор классов для раскладки и градиентов
     $g_class = $gradients[$idx % 3];
-    $l_class = $layouts[$idx % 3];
-    $p_item_class = 'post-item-' . (($idx % 3) + 1);
+    $layoutIndex = $isAllFeatured ? $featuredIndex++ : $idx;
+    $l_class = $featuredCount < 3 ? 'square' : $layouts[$layoutIndex % 3];
+    $p_item_class = 'post-item-' . (($layoutIndex % 3) + 1);
     $hidden_class = $isAllFeatured ? '' : ' hidden';
     $hidden_attrs = $isAllFeatured ? '' : ' aria-hidden="true" inert';
     
-    $projectsHtml .= '<li class="' . $p_item_class . ' ' . $l_class . $hidden_class . '" data-category="' . htmlspecialchars($project['category'], ENT_QUOTES, 'UTF-8') . '" data-category-rank="' . intval($categoryRank) . '" data-all-featured="' . ($isAllFeatured ? '1' : '0') . '"' . $hidden_attrs . '>';
+    $projectsHtml .= '<li class="' . $p_item_class . ' ' . $l_class . $hidden_class . '" data-category="' . htmlspecialchars($project['category'], ENT_QUOTES, 'UTF-8') . '" data-all-featured="' . ($isAllFeatured ? '1' : '0') . '"' . $hidden_attrs . '>';
     $projectsHtml .= '  <a href="' . htmlspecialchars($project['link'], ENT_QUOTES, 'UTF-8') . '" class="' . $g_class . '" ' . (strpos($project['link'], 'http') === 0 ? 'target="_blank" rel="noopener noreferrer"' : '') . '>';
     $projectsHtml .= '    <div class="post-item-container" style="background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.4)), url(' . htmlspecialchars($project['image'], ENT_QUOTES, 'UTF-8') . '); background-size: cover; background-position: center;">';
     $projectsHtml .= '      <span class="post-item-icon">';
@@ -223,6 +224,7 @@ $tpl->set('portfolio', [
     '{contact-submit-text}' => htmlspecialchars($owner_text('contact_submit_text'), ENT_QUOTES, 'UTF-8'),
     '{projects}' => $projectsHtml,
     '{project_filters}' => $projectFiltersHtml,
+    '{featured-empty-hidden}' => $featuredCount ? 'hidden' : '',
     '{skills_json}' => htmlspecialchars(json_encode($servicesJson, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'),
     '{projects_json}' => htmlspecialchars(json_encode($projects, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'),
     '{contact-info-grid}' => site_contact_info_grid_html(),

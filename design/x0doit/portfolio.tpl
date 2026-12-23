@@ -74,6 +74,7 @@
                  Ниже представлена сетка, наполняемая PHP-кодом -->
             {projects}
         </ul>
+        <p id="portfolio-featured-empty" {featured-empty-hidden}>{i18n:fa3ee86773970cc5}</p>
 
         <div style="text-align: center; margin-top: 50px;">
             <a href="/projects" class="m3-button m3-button--filled" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">

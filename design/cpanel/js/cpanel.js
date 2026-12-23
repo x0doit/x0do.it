@@ -808,6 +808,52 @@
         }).then(response => response.json());
     }
 
+    function refreshHomeProjectSelection(panel) {
+        const inputs = Array.from(panel.querySelectorAll('[data-home-project]'));
+        const busy = panel.dataset.saving === 'true';
+        const dirty = inputs.some(input => input.checked !== input.defaultChecked);
+        panel.querySelector('[data-home-count]').textContent = inputs.filter(input => input.checked).length + ' / ' + inputs.length;
+        panel.querySelector('[data-save-home-projects]').disabled = busy || !dirty;
+        panel.querySelector('[data-reset-home-projects]').disabled = busy || !dirty;
+        inputs.forEach(input => { input.disabled = busy; });
+        panel.querySelectorAll('[data-cpanel-action]').forEach(button => { button.disabled = busy; });
+    }
+
+    document.addEventListener('change', event => {
+        if (!(event.target instanceof Element) || !event.target.matches('[data-home-project]')) return;
+        const panel = event.target.closest('[data-home-projects]');
+        if (panel) refreshHomeProjectSelection(panel);
+    });
+
+    document.addEventListener('click', async event => {
+        const button = event.target instanceof Element && event.target.closest('[data-save-home-projects], [data-reset-home-projects]');
+        if (!button || button.disabled) return;
+        const panel = button.closest('[data-home-projects]');
+        const inputs = Array.from(panel.querySelectorAll('[data-home-project]'));
+        if (button.hasAttribute('data-reset-home-projects')) {
+            inputs.forEach(input => { input.checked = input.defaultChecked; });
+            refreshHomeProjectSelection(panel);
+            return;
+        }
+        const formData = new FormData();
+        formData.append('token', panel.dataset.token);
+        formData.append('project_ids', JSON.stringify(inputs.filter(input => input.checked).map(input => Number(input.value))));
+        panel.dataset.saving = 'true';
+        refreshHomeProjectSelection(panel);
+        try {
+            const data = await adminRequest('save_home_projects', formData);
+            if (data.status !== 'success') throw new Error(data.message || window.tr('Не удалось сохранить настройки.'));
+            const saved = new Set(data.ids.map(Number));
+            inputs.forEach(input => { input.checked = input.defaultChecked = saved.has(Number(input.value)); });
+            notify(data.message, 'success');
+        } catch (error) {
+            notify(window.tr('Не удалось сохранить настройки.'), 'error');
+        } finally {
+            delete panel.dataset.saving;
+            refreshHomeProjectSelection(panel);
+        }
+    });
+
     function getZePortfolioRealtimeUrlCandidates() {
         if (window.ZEPORTFOLIO_REALTIME_URL) {
             return [String(window.ZEPORTFOLIO_REALTIME_URL).replace(/\/$/, '')];
@@ -1155,6 +1201,11 @@
                     notify(data.message || (window.tr("Проект удален.")), 'success');
                     const row = field('admin-project-row-' + id);
                     if (row) row.remove();
+                    const panel = document.querySelector('[data-home-projects]');
+                    if (panel) {
+                        if (panel.querySelectorAll('[data-home-project]').length === 0 || panel.querySelector('[data-save-home-projects]').disabled) reload('/cpanel/projects');
+                        else refreshHomeProjectSelection(panel);
+                    }
                 } else {
                     notify(data.message || (window.tr("Не удалось удалить проект.")), 'error');
                 }

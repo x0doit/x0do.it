@@ -34,6 +34,9 @@ if (!function_exists('admin_dispatch_action')) {
             case 'delete_project':
                 admin_delete_project($db);
                 break;
+            case 'save_home_projects':
+                admin_save_home_projects($db, $_TIME);
+                break;
 
             case 'change_role':
                 admin_change_role($db, $_USER);

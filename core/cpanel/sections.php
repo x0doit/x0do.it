@@ -532,6 +532,9 @@ if (!function_exists('cpanel_render_section')) {
             case 'projects':
                 return cpanel_tpl('sections/projects', [
                     '{rows}' => cpanel_projects_rows($data['projects_list']),
+                    '{home-token}' => cpanel_e($_SESSION['home_projects_token'] ??= bin2hex(random_bytes(32))),
+                    '{home-count}' => count(site_home_project_ids($data['projects_list'])),
+                    '{project-count}' => count($data['projects_list']),
                 ]);
 
             case 'users':

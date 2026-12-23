@@ -594,7 +594,6 @@
             const filterButtons = document.querySelectorAll('#projects-filter-chips .filter-btn');
             const projectCards = Array.from(document.querySelectorAll('#portfolio-projects-list li'));
             const layoutClasses = ['post-item-1', 'post-item-2', 'post-item-3', 'tall', 'square', 'wide'];
-            const maxCategoryCards = 3;
 
             const setCardLayout = (card, visibleIndex, visibleCount) => {
                 card.classList.remove(...layoutClasses);
@@ -609,20 +608,19 @@
                 }
             };
 
-            const getCategoryRank = (card) => Number.parseInt(card.getAttribute('data-category-rank') || '0', 10);
             const isAllFeatured = (card) => card.getAttribute('data-all-featured') === '1';
             const selectVisibleCards = (filterValue) => {
                 if (filterValue === 'all') {
                     return projectCards.filter(isAllFeatured);
                 }
 
-                return projectCards.filter(card => {
-                    return card.getAttribute('data-category') === filterValue && getCategoryRank(card) < maxCategoryCards;
-                }).slice(0, maxCategoryCards);
+                return projectCards.filter(card => card.getAttribute('data-category') === filterValue);
             };
 
             const applyFilter = (filterValue) => {
                 const visibleCards = selectVisibleCards(filterValue);
+                const empty = document.getElementById('portfolio-featured-empty');
+                if (empty) empty.hidden = visibleCards.length !== 0;
 
                 const list = document.getElementById('portfolio-projects-list');
                 if (list) {

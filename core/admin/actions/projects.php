@@ -5,6 +5,38 @@
 
 defined('Just') OR die('Hacking!');
 
+function admin_save_home_projects($db, $time): void {
+    $token = $_POST['token'] ?? null;
+    if (!is_string($token) || empty($_SESSION['home_projects_token']) || !hash_equals($_SESSION['home_projects_token'], $token)) {
+        http_response_code(403);
+        admin_json(['status' => 'error', 'message' => tr('Обновите страницу и попробуйте снова.')]);
+    }
+
+    try {
+        $input = $_POST['project_ids'] ?? null;
+        $ids = is_string($input) ? json_decode($input) : null;
+        $projects = $db->super_query("SELECT id FROM `" . DBPREFIX . "_projects` ORDER BY id DESC", true);
+        $allowed = array_map('intval', array_column($projects, 'id'));
+        if (!is_array($ids) || !array_is_list($ids) || count($ids) > count($allowed)) {
+            throw new RuntimeException(tr('Обновите страницу и попробуйте снова.'));
+        }
+        foreach ($ids as $id) {
+            if (!is_int($id) || !in_array($id, $allowed, true)) {
+                throw new RuntimeException(tr('Обновите страницу и попробуйте снова.'));
+            }
+        }
+        $selected = array_values(array_intersect($allowed, $ids));
+        $encoded = json_encode($selected, JSON_THROW_ON_ERROR);
+        if (strlen($encoded) > 65535) throw new RuntimeException(tr('Не удалось сохранить настройки.'));
+        admin_upsert_site_setting($db, 'home_project_ids', $encoded, $time);
+        admin_json(['status' => 'success', 'ids' => $selected, 'message' => tr('Настройки сохранены.')]);
+    } catch (Throwable $error) {
+        error_log('Home project selection: ' . $error->getMessage());
+        http_response_code(422);
+        admin_json(['status' => 'error', 'message' => tr('Не удалось сохранить настройки.')]);
+    }
+}
+
 if (!function_exists('admin_save_project')) {
     function admin_save_project($db) {
         $created_project_id = 0;

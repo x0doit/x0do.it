@@ -52,9 +52,10 @@ if (!function_exists('cpanel_posts_feed')) {
 if (!function_exists('cpanel_projects_rows')) {
     function cpanel_projects_rows($projects) {
         if (!$projects) {
-            return cpanel_empty_row(5, (tr('Проектов пока нет.')));
+            return cpanel_empty_row(6, (tr('Проектов пока нет.')));
         }
 
+        $selected = array_fill_keys(site_home_project_ids($projects), true);
         $html = '';
         foreach ($projects as $project) {
             $id = intval($project['id']);
@@ -63,6 +64,7 @@ if (!function_exists('cpanel_projects_rows')) {
                 '{title}' => cpanel_e($project['title']),
                 '{category}' => cpanel_e($project['category']),
                 '{tech}' => cpanel_e(cpanel_short($project['tech'], 72)),
+                '{home-checked}' => isset($selected[$id]) ? 'checked' : '',
             ]);
         }
 

@@ -600,11 +600,9 @@
                 card.classList.add('post-item-' + ((visibleIndex % 3) + 1));
 
                 if (visibleCount === 1) {
-                    card.classList.add('square');
-                } else if (visibleCount === 2) {
-                    card.classList.add('square');
+                    card.classList.add('wide');
                 } else {
-                    card.classList.add(visibleIndex % 3 === 0 ? 'tall' : 'square');
+                    card.classList.add(visibleCount % 2 === 1 && visibleIndex === 0 ? 'tall' : 'square');
                 }
             };
 
@@ -621,11 +619,6 @@
                 const visibleCards = selectVisibleCards(filterValue);
                 const empty = document.getElementById('portfolio-featured-empty');
                 if (empty) empty.hidden = visibleCards.length !== 0;
-
-                const list = document.getElementById('portfolio-projects-list');
-                if (list) {
-                    list.classList.remove('is-filtered-single');
-                }
 
                 projectCards.forEach(card => {
                     const visibleIndex = visibleCards.indexOf(card);

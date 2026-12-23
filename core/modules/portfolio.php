@@ -98,7 +98,6 @@ $projectsHtml = '';
 $idx = 0;
 
 $gradients = ['gradient-2', 'gradient-3', 'gradient-1'];
-$layouts = ['tall', 'square', 'square'];
 $homeProjectIds = array_fill_keys(site_home_project_ids($projects), true);
 $featuredCount = count($homeProjectIds);
 $featuredIndex = 0;
@@ -110,7 +109,12 @@ foreach ($projects as $project) {
     // Циклический выбор классов для раскладки и градиентов
     $g_class = $gradients[$idx % 3];
     $layoutIndex = $isAllFeatured ? $featuredIndex++ : $idx;
-    $l_class = $featuredCount < 3 ? 'square' : $layouts[$layoutIndex % 3];
+    $l_class = 'square';
+    if ($isAllFeatured && $featuredCount === 1) {
+        $l_class = 'wide';
+    } elseif ($isAllFeatured && $featuredCount % 2 === 1 && $layoutIndex === 0) {
+        $l_class = 'tall';
+    }
     $p_item_class = 'post-item-' . (($layoutIndex % 3) + 1);
     $hidden_class = $isAllFeatured ? '' : ' hidden';
     $hidden_attrs = $isAllFeatured ? '' : ' aria-hidden="true" inert';

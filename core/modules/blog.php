@@ -204,6 +204,7 @@ if ($app === 'post') {
         exit;
     }
 
+    $post = site_content_row('posts', $post);
     $_TITLE = $post['title'] . (' ' . tr('| Блог') . ' ') . site_name();
 
     // Форматирование технологий (тегов) в бейджи
@@ -285,16 +286,12 @@ if ($app === 'post') {
 } else {
     $_TITLE = (tr('Блог | Полезные статьи и кейсы') . ' ') . site_name();
 
-    $search_query = isset($_GET['q']) ? textFilter($_GET['q'], 100) : '';
-
-    $sql = "SELECT * FROM `" . DBPREFIX . "_posts`";
-    if (!empty($search_query)) {
-        $safesearch = $db->safesql($search_query);
-        $sql .= " WHERE title LIKE '%{$safesearch}%' OR text LIKE '%{$safesearch}%' OR category LIKE '%{$safesearch}%' OR tech LIKE '%{$safesearch}%'";
+    $search_query = site_content_query();
+    $db_posts = [];
+    foreach ($db->super_query("SELECT * FROM `" . DBPREFIX . "_posts` ORDER BY date DESC", true) as $row) {
+        $post = site_content_row('posts', $row);
+        if (site_content_matches($search_query, $row, $post)) $db_posts[] = $post;
     }
-    $sql .= " ORDER BY date DESC";
-
-    $db_posts = $db->super_query($sql, true);
 
     $posts_html = '';
     if (is_array($db_posts) && count($db_posts) > 0) {

@@ -16,6 +16,7 @@ include CORE_DIR . '/classes/db.class.php';
 include CORE_DIR . '/config/db.php';
 include CORE_DIR . '/classes/theme.class.php';
 include CORE_DIR . '/config/functions.php';
+require_once CORE_DIR . '/classes/content.php';
 include CORE_DIR . '/config/site_content.php';
 
 $_IP = getUserHostAddress();

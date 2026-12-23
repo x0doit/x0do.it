@@ -18,6 +18,7 @@ if (!$project) {
     exit;
 }
 
+$project = site_content_row('projects', $project);
 $_TITLE = $project['title'] . (' ' . tr('| Проект') . ' ') . site_name();
 
 $tech_badges = '';
@@ -39,14 +40,13 @@ if (!empty($project['gallery'])) {
 
     foreach ($screenshots as $index => $img) {
         $safe_img = htmlspecialchars($img, ENT_QUOTES, 'UTF-8');
-        $safe_title = htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8');
-        $path = parse_url($img, PHP_URL_PATH) ?: '';
-        $name = basename($path);
-        $safe_name = htmlspecialchars($name !== '' ? rawurldecode($name) : (tr('Скриншот') . ' ') . ($index + 1), ENT_QUOTES, 'UTF-8');
+        $caption = site_gallery_caption($project_id, $img);
+        $safe_name = htmlspecialchars($caption, ENT_QUOTES, 'UTF-8');
+        $alt = $caption !== '' ? $caption : $project['title'] . ' ' . tr('скриншот') . ' ' . ($index + 1);
 
         $gallery_items_html .= '
                         <button class="project-gallery-item" type="button" data-project-lightbox-src="' . $safe_img . '" data-project-lightbox-index="' . $index . '" data-project-lightbox-name="' . $safe_name . ('" aria-label="' . tr_html('Открыть скриншот') . ' ') . ($index + 1) . (' ' . tr('из') . ' ') . $gallery_count . '">
-                            <img src="' . $safe_img . '" alt="' . $safe_title . (' ' . tr('скриншот') . ' ') . ($index + 1) . '" class="project-gallery-img" loading="lazy">
+                            <img src="' . $safe_img . '" alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '" class="project-gallery-img" loading="lazy">
                             <span class="gallery-zoom-overlay" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg></span>
                         </button>';
     }
@@ -76,7 +76,7 @@ $tpl->set('project_detail', [
     '{title}' => htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8'),
     '{category}' => htmlspecialchars($project['category'], ENT_QUOTES, 'UTF-8'),
     '{descr}' => htmlspecialchars($project['descr'], ENT_QUOTES, 'UTF-8'),
-    '{full-descr}' => nl2br(htmlspecialchars($project['full_descr'] ?? $project['descr'], ENT_QUOTES, 'UTF-8')),
+    '{full-descr}' => nl2br(htmlspecialchars(trim($project['full_descr'] ?? '') !== '' ? $project['full_descr'] : $project['descr'], ENT_QUOTES, 'UTF-8')),
     '{tech}' => $tech_badges,
     '{image}' => htmlspecialchars($project['image'], ENT_QUOTES, 'UTF-8'),
     '{link}' => htmlspecialchars($project['link'], ENT_QUOTES, 'UTF-8'),

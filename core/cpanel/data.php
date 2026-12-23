@@ -95,14 +95,7 @@ if (!function_exists('cpanel_settings_data')) {
         }
 
         $stats = cpanel_list($db->super_query("SELECT * FROM `" . DBPREFIX . "_owner_stats` ORDER BY sort_order ASC, id ASC", true));
-        if (!$stats) {
-            $stats = site_default_owner_stats();
-        }
-
         $services = cpanel_list($db->super_query("SELECT * FROM `" . DBPREFIX . "_owner_services` ORDER BY sort_order ASC, id ASC", true));
-        if (!$services) {
-            $services = site_default_owner_services();
-        }
 
         $social_definitions = site_social_definitions();
         $stored_socials = cpanel_list($db->super_query("SELECT * FROM `" . DBPREFIX . "_owner_socials` ORDER BY sort_order ASC, id ASC", true));

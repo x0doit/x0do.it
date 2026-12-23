@@ -329,6 +329,7 @@ if (!function_exists('cpanel_settings_service_row')) {
             . '<i class="fas fa-chevron-down cpanel-repeat-summary__chevron"></i>'
             . '</summary>'
             . '<div class="cpanel-repeat-row__body">'
+            . '<input type="hidden" name="service_id[' . cpanel_e($i) . ']" value="' . intval($service['id'] ?? 0) . '">'
             . '<div class="cpanel-repeat-row__grid">'
             . cpanel_settings_field('service_title[' . $i . ']', (tr('Название')), $service['title'] ?? '', 'text')
             . cpanel_settings_field('service_sort_order[' . $i . ']', (tr('Порядок')), intval($service['sort_order'] ?? $order), 'number')
@@ -500,6 +501,8 @@ if (!function_exists('cpanel_settings_owner_form')) {
             . cpanel_settings_group((tr('Статистика')), (tr('Редактируемые цифры на главной.')), $stats)
             . cpanel_settings_group((tr('Мои навыки & Услуги')), (tr('Можно добавлять, удалять, менять порядок и скрывать элементы.')), $services)
             . cpanel_settings_group((tr('Соцсети владельца')), (tr('Пустые или выключенные ссылки не показываются.')), $socials)
+            . '<input type="hidden" name="stat_original_ids" value="' . cpanel_e(implode(',', array_column($data['stats'], 'id'))) . '">'
+            . '<input type="hidden" name="service_original_ids" value="' . cpanel_e(implode(',', array_column($data['services'], 'id'))) . '">'
             . '</div></form>';
     }
 }

@@ -20,9 +20,7 @@
         <!-- Фильтры категорий -->
         <div class="portfolio-filters" id="catalog-filter-chips">
             <button class="filter-btn active" data-filter="all">{i18n:05fa28088d463aed}</button>
-            <button class="filter-btn" data-filter="Web App">{i18n:39c4b42c8d113072}</button>
-            <button class="filter-btn" data-filter="Tool">{i18n:4e90074f740b0f43}</button>
-            <button class="filter-btn" data-filter="Backend">{i18n:bbb24ed8ac575d94}</button>
+            {project_filters}
         </div>
     </div>
 

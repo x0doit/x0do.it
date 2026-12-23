@@ -8,6 +8,7 @@ defined('Just') OR die('Hacking!');
 $_TITLE = $config['title'];
 
 $owner = site_owner_profile();
+$ownerTranslations = site_content_overrides('owner', $owner);
 foreach ([
     'hero_greeting' => 'Привет,',
     'hero_intro_prefix' => 'Я',
@@ -27,6 +28,7 @@ foreach ([
 ] as $key => $source) {
     if (isset($owner[$key])) $owner[$key] = site_stock_text((string)$owner[$key], $source);
 }
+$owner = $ownerTranslations + $owner;
 $owner_defaults = site_default_owner_profile();
 $owner_text = function($key) use ($owner, $owner_defaults) {
     $value = trim((string)($owner[$key] ?? ''));
@@ -35,12 +37,15 @@ $owner_text = function($key) use ($owner, $owner_defaults) {
 $owner_stats = site_owner_stats();
 $owner_services = site_owner_services();
 foreach ($owner_stats as &$stat) {
+    $translations = site_content_overrides('stats', $stat);
     foreach (['Лет коммерческого опыта', 'Реализованных проектов', 'Позитивных отзывов'] as $source) {
         $stat['label'] = site_stock_text((string)$stat['label'], $source);
     }
+    $stat = $translations + $stat;
 }
 unset($stat);
 foreach ($owner_services as &$service) {
+    $translations = site_content_overrides('services', $service);
     foreach ([
         'Я создаю адаптивные интерфейсы с акцентом на удобство пользователя. От проектирования вайрфреймов в Figma до построения гибких дизайн-систем с интерактивными Material-компонентами и плавными микро-анимациями.',
         'Интеграция интерактивного фронтенда с использованием современных стандартов: семантический HTML5, сложные CSS Grid/Flexbox макеты, чистый JS (ES6+), а также реактивные фреймворки (Next.js, Vite). Особое внимание уделяю скорости загрузки и оптимизации рендеринга.',
@@ -48,13 +53,18 @@ foreach ($owner_services as &$service) {
     ] as $source) {
         $service['descr'] = site_stock_text((string)$service['descr'], $source);
     }
+    $service = $translations + $service;
 }
 unset($service);
 
 $projects = [];
-foreach ($db->super_query("SELECT * FROM `" . DBPREFIX . "_projects` ORDER BY id DESC", true) as $project) {
+$rows = $db->super_query("SELECT id, title, category, descr, tech, image FROM `" . DBPREFIX . "_projects` ORDER BY id DESC", true);
+$homeProjectIds = array_fill_keys(site_home_project_ids($rows), true);
+foreach ($rows as $row) {
+    $project = site_content_row('projects', $row);
     $projects[] = [
         'id' => $project['id'],
+        'category_key' => $row['category'],
         'title' => $project['title'],
         'category' => $project['category'],
         'descr' => $project['descr'],
@@ -64,46 +74,18 @@ foreach ($db->super_query("SELECT * FROM `" . DBPREFIX . "_projects` ORDER BY id
     ];
 }
 
-// Генерация разметки проектов (асимметричная сетка Théo Martin)
-$projectCategoryLabels = [
-    'Web App' => (tr('Приложения')),
-    'Tool' => (tr('Инструменты')),
-    'Backend' => (tr('Бэкенд')),
-];
-
-$projectCategoryCounts = [];
-foreach ($projects as $project) {
-    $categoryKey = (string)$project['category'];
-    $projectCategoryCounts[$categoryKey] = ($projectCategoryCounts[$categoryKey] ?? 0) + 1;
-}
-
 $projectFiltersHtml = ('<button class="filter-btn active" data-filter="all">' . tr_html('Избранные проекты') . '</button>');
-foreach ($projectCategoryLabels as $categoryKey => $categoryLabel) {
-    if (($projectCategoryCounts[$categoryKey] ?? 0) < 1) {
-        continue;
-    }
-
-    $projectFiltersHtml .= '<button class="filter-btn" data-filter="' . htmlspecialchars($categoryKey, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($categoryLabel, ENT_QUOTES, 'UTF-8') . '</button>';
-}
-
-foreach ($projectCategoryCounts as $categoryKey => $count) {
-    if (isset($projectCategoryLabels[$categoryKey]) || $count < 1) {
-        continue;
-    }
-
-    $projectFiltersHtml .= '<button class="filter-btn" data-filter="' . htmlspecialchars($categoryKey, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($categoryKey, ENT_QUOTES, 'UTF-8') . '</button>';
-}
+$projectFiltersHtml .= site_project_filters($projects);
 
 $projectsHtml = '';
 $idx = 0;
 
 $gradients = ['gradient-2', 'gradient-3', 'gradient-1'];
-$homeProjectIds = array_fill_keys(site_home_project_ids($projects), true);
 $featuredCount = count($homeProjectIds);
 $featuredIndex = 0;
 
 foreach ($projects as $project) {
-    $categoryKey = (string)$project['category'];
+    $categoryKey = $project['category_key'];
     $isAllFeatured = isset($homeProjectIds[$project['id']]);
 
     // Циклический выбор классов для раскладки и градиентов
@@ -119,7 +101,7 @@ foreach ($projects as $project) {
     $hidden_class = $isAllFeatured ? '' : ' hidden';
     $hidden_attrs = $isAllFeatured ? '' : ' aria-hidden="true" inert';
     
-    $projectsHtml .= '<li class="' . $p_item_class . ' ' . $l_class . $hidden_class . '" data-category="' . htmlspecialchars($project['category'], ENT_QUOTES, 'UTF-8') . '" data-all-featured="' . ($isAllFeatured ? '1' : '0') . '"' . $hidden_attrs . '>';
+    $projectsHtml .= '<li class="' . $p_item_class . ' ' . $l_class . $hidden_class . '" data-category="category:' . htmlspecialchars($categoryKey, ENT_QUOTES, 'UTF-8') . '" data-all-featured="' . ($isAllFeatured ? '1' : '0') . '"' . $hidden_attrs . '>';
     $projectsHtml .= '  <a href="' . htmlspecialchars($project['link'], ENT_QUOTES, 'UTF-8') . '" class="' . $g_class . '" ' . (strpos($project['link'], 'http') === 0 ? 'target="_blank" rel="noopener noreferrer"' : '') . '>';
     $projectsHtml .= '    <div class="post-item-container" style="background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.4)), url(' . htmlspecialchars($project['image'], ENT_QUOTES, 'UTF-8') . '); background-size: cover; background-position: center;">';
     $projectsHtml .= '      <span class="post-item-icon">';

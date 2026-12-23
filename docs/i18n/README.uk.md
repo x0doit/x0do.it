@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.2.0--rc.5-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.5) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.2.0--rc.6-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.6) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/uk/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -42,7 +42,7 @@ x0do.it — автономний рушій портфоліо й блогу н�
 3. Відкрийте `/install`, пройдіть Launch Studio та створіть власника.
 4. Увійдіть до облікового запису й відкрийте `/cpanel`.
 
-**[x0do.it-v0.2.0-rc.5.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.5/x0do.it-v0.2.0-rc.5.zip)**
+**[x0do.it-v0.2.0-rc.6.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.6/x0do.it-v0.2.0-rc.6.zip)**
 
 ## Оновлення
 

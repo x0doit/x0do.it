@@ -143,6 +143,18 @@ function verify_manifest(string $envelope, string $from, string $to, string $key
         }
         $seen[strtolower($path)] = true;
     }
+    if (array_key_exists('migrations', $release)) {
+        $steps = $release['migrations'];
+        if (!is_array($steps) || !array_is_list($steps) || !$steps ||
+            !isset($release['files']['core/install/migrations.json']['old'], $release['files']['core/install/migrations.json']['new'])) {
+            release_fail('Missing migration history');
+        }
+        $revision = $steps[0]['version'] ?? null;
+        if (!is_int($revision) || $revision < 2) release_fail('Invalid migration revision');
+        foreach ($steps as $step) {
+            if (($step['version'] ?? null) !== $revision++) release_fail('Nonsequential migration');
+        }
+    }
     return $release;
 }
 
@@ -160,6 +172,15 @@ function verify_update_zip(string $path, array $manifest): void {
             $name = $entry['name'];
             $total += $entry['size'];
             if (!isset($remaining[$name]) || $total > RELEASE_MAX_EXPANDED) release_fail('Unexpected ZIP entry');
+            if ($name === 'core/install/migrations.json') {
+                $history = json_decode($zip->getFromIndex($i), true, 16, JSON_THROW_ON_ERROR);
+                $steps = $manifest['migrations'] ?? [];
+                if (!is_array($history) || !array_is_list($history) ||
+                    ($steps && (array_slice($history, -count($steps)) !== $steps ||
+                    count($history) + 1 !== $steps[count($steps) - 1]['version']))) {
+                    release_fail('Archive and signed migration history differ');
+                }
+            }
             $stream = $zip->getStream($name);
             if (!$stream) release_fail('Cannot read ZIP entry');
             try {

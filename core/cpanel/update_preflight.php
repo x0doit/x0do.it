@@ -2,6 +2,8 @@
 
 defined('Just') OR exit;
 
+require_once __DIR__ . '/migration_preflight.php';
+
 function cpanel_update_preflight(?array $release = null): void {
     $issues = update_host_issues();
     if ($issues) {
@@ -24,6 +26,7 @@ function cpanel_update_preflight(?array $release = null): void {
             throw new RuntimeException(tr('Файл движка изменён локально:') . ' ' . $path);
         }
     }
+    if ($release !== null) migration_preflight($GLOBALS['db'], $release);
 }
 
 function cpanel_update_request_preflight(): void {

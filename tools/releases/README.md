@@ -8,7 +8,17 @@ Publish a GitHub release with a versioned tag, matching `core/update/version.jso
 
 The signing workflow runs on publication and can be restarted manually for a published version. It uses the existing Ed25519 key in the protected GitHub environment `update-signing` as `UPDATE_SIGNING_KEY`. It checks each installation archive against its Git tag before packaging changes. For each compatible previous version, it uploads a version-specific ZIP followed by its signed JSON manifest. Assets are immutable; a retry verifies existing assets rather than replacing them.
 
-Only same-schema engine changes supported by the current updater are packaged. A change to the updater bootstrap, schema, runtime service, or another unmanaged path needs a new base distribution or explicit migration support. Stable clients do not receive RC transitions.
+The bootstrap and base schema stay at format 1. Node.js and unmanaged files require a separate base upgrade. Stable clients do not receive RC transitions.
+
+## Database revisions
+
+Version 0.2.0-rc.7 adds an empty migration history. Older installations must receive this bridge before a nonempty history. The signer skips incompatible direct transitions, so the feed retains a path to the bridge.
+
+Append sequential revisions starting at 2 to core/install/migrations.json. Use migration_bytes() for the canonical UTF-8 JSON with a final newline. Never rewrite an earlier step. Both Launch Studio and the HTTP probe apply the same plan. No SQL scripts are accepted. A step can add new empty InnoDB tables with a primary key and change known defaults only when their previous value matches (null means missing). The supplied suffix is limited to 13 characters for the longest supported site prefix. See tools/test-migrations.php for an example.
+
+The panel checks the signed steps, history digest, namespace and direct MySQL grants before staging. The package must contain the exact signed history. The database revision is stored in the reserved __engine_schema setting; an absent marker means revision 1. The file version remains the commit decision. After interruption, the next request reconciles the database journal before the site reads settings. Conflicts or nonempty new tables stop recovery for manual review. Keep backups; this journal protects affected settings, not the whole server.
+
+Run php tools/test-migrations.php test_database [port] against an isolated local MySQL database with MYSQL_USER and MYSQL_PASSWORD. The test creates and removes its own random-prefixed tables.
 
 The 0.2.0 base introduces browser-driven health checks instead of process execution. Do not publish a regular delta from the 0.1.x series to this base. Existing installations must use a controlled base upgrade with backups and runtime configuration preserved.
 

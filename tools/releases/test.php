@@ -81,4 +81,39 @@ $envelope = json_decode($latest, true);
 $payload = json_decode(base64_decode($envelope['payload']), true);
 $payload['files']['uploads/private.png'] = ['old' => null, 'new' => $baseline];
 rejects(fn() => verify_manifest(sign_envelope($payload, $secret), $from, $second, $key), 'Signed upload path accepted');
+
+$table = ['columns' => ['id' => 'BIGINT UNSIGNED', 'lang' => 'VARCHAR(20)', 'text' => 'TEXT NULL'],
+    'primary' => ['id', 'lang']];
+$two = ['version' => 2, 'tables' => ['translations' => $table]];
+$three = ['version' => 3, 'settings' => ['footer_title' => ['from' => 'Old', 'to' => 'New']]];
+$plan = [$two, $three];
+check(migration_pending([$two], $plan) === [$three], 'Wrong migration suffix');
+check(migration_pending($plan, $plan) === [], 'Repeated an applied step');
+rejects(fn() => migration_pending($plan, [$two]), 'Schema downgrade accepted');
+rejects(fn() => migration_pending([$two], [['version' => 2, 'settings' => $three['settings']]]), 'Rewritten history accepted');
+rejects(fn() => migration_validate([$three]), 'Missing revision accepted');
+rejects(fn() => migration_validate([['version' => 2, 'tables' => ['accounts' => $table]]]), 'Base table accepted');
+rejects(fn() => migration_validate([['version' => 2, 'sql' => 'SELECT 1']]), 'Unknown operation accepted');
+$badTable = $table;
+$badTable['columns']['id'] = 'BIGINT, extra INT';
+rejects(fn() => migration_validate([['version' => 2, 'tables' => ['extra' => $badTable]]]), 'Invalid type accepted');
+foreach (['legacy', 'bridge', 'next'] as $dir) mkdir("$root/$dir/core/install", 0700, true);
+file_put_contents("$root/bridge/" . MIGRATION_PATH, migration_bytes([]));
+file_put_contents("$root/next/" . MIGRATION_PATH, migration_bytes($plan));
+check(migration_transition("$root/legacy", "$root/bridge") === [], 'Bridge upgrade blocked');
+check(migration_transition("$root/legacy", "$root/next") === null, 'Bridge skipped');
+check(migration_transition("$root/bridge", "$root/next") === $plan, 'Migration package blocked');
+$migrationZip = "$root/migrations.zip";
+$archive = new ZipArchive();
+$archive->open($migrationZip, ZipArchive::CREATE | ZipArchive::EXCL);
+$archive->addFromString(MIGRATION_PATH, migration_bytes($plan));
+$archive->close();
+$payload = ['format' => 1, 'from' => $from, 'version' => $second, 'schema' => 1, 'size' => filesize($migrationZip),
+    'sha256' => hash_file('sha256', $migrationZip), 'files' => [MIGRATION_PATH => [
+        'old' => hash('sha256', migration_bytes([])), 'new' => hash('sha256', migration_bytes($plan))]], 'migrations' => $plan];
+verify_update_zip($migrationZip, verify_manifest(sign_envelope($payload, $secret), $from, $second, $key));
+$payload['migrations'][1]['settings']['footer_title']['to'] = 'Different';
+rejects(fn() => verify_update_zip($migrationZip, $payload), 'Archive/manifest migration mismatch accepted');
+$payload['migrations'][1]['version'] = 4;
+rejects(fn() => verify_manifest(sign_envelope($payload, $secret), $from, $second, $key), 'Broken step sequence accepted');
 echo "Release synchronization tests passed.\n";

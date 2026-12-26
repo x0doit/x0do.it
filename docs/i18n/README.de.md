@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.2.0--rc.7-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.7) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.2.0-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/de/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -37,16 +37,16 @@ Die Oberfläche ist auf Englisch, Russisch, Ukrainisch, Spanisch, Deutsch, Franz
 
 Voraussetzungen: PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache mit mod_rewrite oder eine gleichwertige Nginx-Konfiguration. PHP benötigt Schreibrechte für `core/config/` und `uploads/`.
 
-1. Lade das Installations-ZIP der Vorabversion herunter.
+1. Lade das Installations-ZIP der stabilen Version herunter.
 2. Entpacke es in das leere Webverzeichnis. Sperre direkten HTTP-Zugriff auf `core/` und private versteckte Dateien.
 3. Öffne `/install`, führe Launch Studio aus und erstelle das Inhaberkonto.
 4. Melde dich an und öffne `/cpanel`.
 
-**[x0do.it-v0.2.0-rc.7.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.7/x0do.it-v0.2.0-rc.7.zip)**
+**[x0do.it-v0.2.0.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0/x0do.it-v0.2.0.zip)**
 
 ## Updates
 
-Der Inhaber kann signierte Updates in den Einstellungen installieren. Erforderlich sind cURL, Sodium, ZIP, Tokenizer und Schreibrechte, aber weder PHP CLI noch cron. Version 0.2.0-rc.7 unterstützt rückgängig machbare Migrationen, ohne die bestehende Datenbank zu ändern. Node.js wird separat aktualisiert.
+Der Inhaber kann signierte Updates in den Einstellungen installieren. Erforderlich sind cURL, Sodium, ZIP, Tokenizer und Schreibrechte, aber weder PHP CLI noch cron. Version 0.2.0 unterstützt rückgängig machbare Migrationen, ohne die bestehende Datenbank zu ändern. Node.js wird separat aktualisiert.
 
 ## Beiträge und Lizenz
 

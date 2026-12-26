@@ -144,6 +144,9 @@ try {
         if (!isset($releases[$to])) release_fail('Release is not published');
         $current = distribution($releases[$to], $work);
         $published = 0;
+        $candidates = array_filter(array_keys($releases), static fn($v) => str_starts_with($v, $to . '-rc.'));
+        usort($candidates, static fn($a, $b) => version_compare($b, $a));
+        $pending = $candidates[0] ?? null;
         foreach ($releases as $from => $release) {
             if (!compatible_channel($from, $to)) continue;
             $old = distribution($release, $work);
@@ -152,8 +155,12 @@ try {
                 echo 'No compatible engine transition: ' . $from . ' -> ' . $to . PHP_EOL;
                 continue;
             }
-            if (publish_transition($releases[$to], $from, $to, $old, $current, $changes, $work, $secret)) ++$published;
+            if (publish_transition($releases[$to], $from, $to, $old, $current, $changes, $work, $secret)) {
+                ++$published;
+                if ($from === $pending) $pending = null;
+            }
         }
+        if ($pending !== null) release_fail("Missing signed upgrade from $pending to $to");
         echo 'Compatible transitions: ' . $published . PHP_EOL;
     } finally {
         sodium_memzero($secret);

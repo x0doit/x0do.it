@@ -66,6 +66,13 @@ rejects(fn() => verify_manifest($latest, $from, $second, RELEASE_KEY), 'Wrong si
 rejects(fn() => verify_manifest($latest, $from, $first, $key), 'Wrong target accepted');
 check(!compatible_channel('0.1.0', $second), 'Stable to RC accepted');
 check(compatible_channel($second, '0.1.1'), 'RC to stable rejected');
+$stable = $makeRelease($from, '0.1.1', 'stable');
+$versions = [$from => $base, $first => $r1, $second => $r2, '0.1.1' => $stable];
+check(synchronize($versions, $dir, $fetch, $key) === 1, 'Stable did not supersede the RC');
+$promoted = file_get_contents($dir . '/' . $from . '.json');
+verify_manifest($promoted, $from, '0.1.1', $key);
+check(synchronize($versions, $dir, $fetch, $key) === 0, 'Stable publication is not idempotent');
+check(file_get_contents($dir . '/' . $from . '.json') === $promoted, 'RC replaced stable manifest');
 check(expected_changes(['core/config/db.php' => 'a'], ['core/config/db.php' => 'b']) === null, 'Runtime path accepted');
 check(expected_changes(['core/config/content/en.json' => 'a'], ['core/config/content/en.json' => 'b']) === null, 'Content path accepted');
 check(expected_changes(['core/install/schema.php' => 'a'], ['core/install/schema.php' => 'b']) === null, 'Schema change accepted');

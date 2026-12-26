@@ -39,136 +39,96 @@ function admin_save_home_projects($db, $time): void {
 
 if (!function_exists('admin_save_project')) {
     function admin_save_project($db) {
-        $created_project_id = 0;
         $new_files = [];
+        $project_id = (int)($_POST['project_id'] ?? 0);
+        $editing = $project_id > 0;
+        $files = array_values(array_filter(admin_media_file_items('gallery_files'),
+            static fn($file) => (int)$file['error'] !== UPLOAD_ERR_NO_FILE));
+        // PHP can silently discard uploads beyond max_file_uploads.
+        if (isset($_POST['expected_gallery_count']) && (string)count($files) !== $_POST['expected_gallery_count']) {
+            admin_json(['status' => 'error', 'message' => tr('Сервер принял не все изображения. Попробуйте загрузить меньше файлов.')]);
+        }
 
+        $title = textFilter($_POST['title'] ?? '', 200);
+        $category = textFilter($_POST['category'] ?? '', 50);
+        $descr = textFilter($_POST['descr'] ?? '', 500);
+        $full_descr = textFilter(str_replace("\r\n", "\n", $_POST['full_descr'] ?? ''), 5000);
+        $tech = textFilter($_POST['tech'] ?? '', 250);
+        $link = textFilter($_POST['link'] ?? '', 250) ?: '#';
+        if (empty($title) || empty($category) || empty($descr)) {
+            admin_json(['status' => 'error', 'message' => tr('Название, категория и краткое описание обязательны!')]);
+        }
+        if (!$editing && !admin_media_has_upload('image_file')) {
+            admin_json(['status' => 'error', 'message' => tr('Выберите изображение проекта с компьютера.')]);
+        }
+
+        $table = "`" . DBPREFIX . "_projects`";
+        $fields = "title = '{$db->safesql($title)}', category = '{$db->safesql($category)}',
+            descr = '{$db->safesql($descr)}', full_descr = '{$db->safesql($full_descr)}',
+            tech = '{$db->safesql($tech)}', link = '{$db->safesql($link)}'";
+        $old_image = '';
+        $old_gallery = [];
+        $gallery_items = [];
+        $db->query('START TRANSACTION');
         try {
-            $project_id = intval($_POST['project_id'] ?? 0);
-            $title = textFilter($_POST['title'] ?? '', 200);
-            $category = textFilter($_POST['category'] ?? '', 50);
-            $descr = textFilter($_POST['descr'] ?? '', 500);
-            $full_descr = textFilter($_POST['full_descr'] ?? '', 5000);
-            $tech = textFilter($_POST['tech'] ?? '', 250);
-            $link = textFilter($_POST['link'] ?? '', 250);
-
-            if (empty($title) || empty($category) || empty($descr)) {
-                admin_json(['status' => 'error', 'message' => (tr('Название, категория и краткое описание обязательны!'))]);
-            }
-
-            if (empty($link)) {
-                $link = '#';
-            }
-
-            if ($project_id > 0) {
-                $current = $db->super_query("SELECT id, image, gallery FROM `" . DBPREFIX . "_projects` WHERE id = '{$project_id}'");
+            if ($editing) {
+                $current = $db->super_query("SELECT image, gallery FROM $table WHERE id = $project_id FOR UPDATE");
                 if (!$current) {
-                    admin_json(['status' => 'error', 'message' => (tr('Проект не найден!'))]);
+                    throw new RuntimeException(tr('Проект не найден!'));
                 }
-
-                $old_image = trim((string)($current['image'] ?? ''));
-                $image = $old_image;
-                if (admin_media_has_upload('image_file')) {
-                    $new_image = admin_upload_image_file($_FILES['image_file'], 'projects', $project_id, 'image', 'project');
-                    if ($new_image !== '') {
-                        $new_files[] = $new_image;
-                        $image = $new_image;
-                    }
+                $old_image = (string)$current['image'];
+                $old_gallery = admin_split_media_list($current['gallery']);
+                if (isset($_POST['original_gallery']) && admin_split_media_list($_POST['original_gallery']) !== $old_gallery) {
+                    throw new RuntimeException(tr('Обновите страницу и попробуйте снова.'));
                 }
-
-                $old_gallery = admin_split_media_list($current['gallery'] ?? '');
-                $gallery_items = array_key_exists('gallery', $_POST)
-                    ? admin_split_media_list($_POST['gallery'] ?? '')
-                    : $old_gallery;
-
-                foreach (admin_media_file_items('gallery_files') as $file) {
-                    if (intval($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-                        continue;
-                    }
-                    if (count($gallery_items) >= 20) {
-                        throw new RuntimeException((tr('В галерею можно добавить до 20 изображений.')));
-                    }
-
-                    $uploaded = admin_upload_image_file($file, 'projects', $project_id, 'gallery', 'gallery');
-                    if ($uploaded !== '') {
-                        $new_files[] = $uploaded;
-                        $gallery_items[] = $uploaded;
-                    }
+                $gallery_items = isset($_POST['gallery']) ? admin_split_media_list($_POST['gallery']) : $old_gallery;
+                if (array_diff($gallery_items, $old_gallery)) {
+                    throw new RuntimeException(tr('Обновите страницу и попробуйте снова.'));
                 }
-
-                $gallery = admin_join_media_list($gallery_items);
-
-                $db->query("UPDATE `" . DBPREFIX . "_projects` SET 
-                    title = '{$db->safesql($title)}', 
-                    category = '{$db->safesql($category)}', 
-                    descr = '{$db->safesql($descr)}', 
-                    full_descr = '{$db->safesql($full_descr)}', 
-                    tech = '{$db->safesql($tech)}', 
-                    image = '{$db->safesql($image)}', 
-                    link = '{$db->safesql($link)}', 
-                    gallery = '{$db->safesql($gallery)}'
-                    WHERE id = '{$project_id}'");
-
-                $new_files = [];
-                if ($old_image !== $image) {
-                    admin_delete_uploaded_media($old_image);
-                }
-                foreach (array_diff($old_gallery, $gallery_items) as $old_item) {
-                    admin_delete_uploaded_media($old_item);
-                }
-
-                admin_json(['status' => 'success', 'message' => (tr('Проект обновлен!'))]);
+            } else {
+                $db->query("INSERT INTO $table SET $fields, image = '', gallery = ''");
+                $project_id = (int)$db->insert_id();
             }
 
-            if (!admin_media_has_upload('image_file')) {
-                admin_json(['status' => 'error', 'message' => (tr('Выберите изображение проекта с компьютера.'))]);
+            $image = $old_image;
+            if (admin_media_has_upload('image_file')) {
+                $image = admin_upload_image_file($_FILES['image_file'], 'projects', $project_id, 'image', 'project');
+                $new_files[] = $image;
             }
-
-            $db->query("INSERT INTO `" . DBPREFIX . "_projects` SET 
-                title = '{$db->safesql($title)}', 
-                category = '{$db->safesql($category)}', 
-                descr = '{$db->safesql($descr)}', 
-                full_descr = '{$db->safesql($full_descr)}', 
-                tech = '{$db->safesql($tech)}', 
-                image = '', 
-                link = '{$db->safesql($link)}', 
-                gallery = ''");
-            $created_project_id = intval($db->insert_id());
-
-            $image = admin_upload_image_file($_FILES['image_file'], 'projects', $created_project_id, 'image', 'project');
-            $gallery_items = [];
-
-            foreach (admin_media_file_items('gallery_files') as $file) {
-                if (intval($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-                    continue;
-                }
-                if (count($gallery_items) >= 20) {
-                    throw new RuntimeException((tr('В галерею можно добавить до 20 изображений.')));
-                }
-
-                $uploaded = admin_upload_image_file($file, 'projects', $created_project_id, 'gallery', 'gallery');
-                if ($uploaded !== '') {
-                    $gallery_items[] = $uploaded;
-                }
+            foreach ($files as $file) {
+                $uploaded = admin_upload_image_file($file, 'projects', $project_id, 'gallery', 'gallery');
+                $new_files[] = $uploaded;
+                $gallery_items[] = $uploaded;
             }
 
             $gallery = admin_join_media_list($gallery_items);
-            $db->query("UPDATE `" . DBPREFIX . "_projects` SET 
-                image = '{$db->safesql($image)}', 
-                gallery = '{$db->safesql($gallery)}'
-                WHERE id = '{$created_project_id}'");
-
-            admin_json(['status' => 'success', 'message' => (tr('Проект добавлен!'))]);
-        } catch (RuntimeException $e) {
+            $db->query("UPDATE $table SET $fields, image = '{$db->safesql($image)}',
+                gallery = '{$db->safesql($gallery)}' WHERE id = $project_id");
+            $db->query('COMMIT');
+        } catch (Throwable $e) {
+            $db->query('ROLLBACK');
             foreach ($new_files as $file) {
                 admin_delete_uploaded_media($file);
             }
-            if ($created_project_id > 0) {
-                $db->query("DELETE FROM `" . DBPREFIX . "_projects` WHERE id = '{$created_project_id}'");
-                admin_delete_upload_tree('projects', $created_project_id);
-            }
-
-            admin_json(['status' => 'error', 'message' => $e->getMessage()]);
+            $message = get_class($e) === RuntimeException::class ? $e->getMessage() : tr('Не удалось сохранить проект.');
+            admin_json(['status' => 'error', 'message' => $message]);
         }
+
+        // Never remove existing media until its replacement has committed.
+        if ($old_image !== $image) {
+            admin_delete_uploaded_media($old_image);
+        }
+        foreach (array_diff($old_gallery, $gallery_items) as $old_item) {
+            admin_delete_uploaded_media($old_item);
+        }
+        admin_json([
+            'status' => 'success',
+            'message' => $editing ? tr('Проект обновлен!') : tr('Проект добавлен!'),
+            'project_id' => $project_id,
+            'gallery' => $gallery,
+            'image' => $image,
+            'accepted' => count($files),
+        ]);
     }
 }
 

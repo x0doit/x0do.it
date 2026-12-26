@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.2.0--rc.7-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.7) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.2.0-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/fr/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -37,16 +37,16 @@ L'interface est disponible en anglais, russe, ukrainien, espagnol, allemand, fra
 
 Prérequis : PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache avec mod_rewrite ou une configuration Nginx équivalente. PHP doit pouvoir écrire dans `core/config/` et `uploads/`.
 
-1. Téléchargez le ZIP d'installation de la préversion.
+1. Téléchargez le ZIP d'installation de la version stable.
 2. Décompressez-le à la racine vide du site. Bloquez l'accès HTTP direct à `core/` et aux fichiers cachés privés.
 3. Ouvrez `/install`, suivez Launch Studio et créez le compte du propriétaire.
 4. Connectez-vous et ouvrez `/cpanel`.
 
-**[x0do.it-v0.2.0-rc.7.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.7/x0do.it-v0.2.0-rc.7.zip)**
+**[x0do.it-v0.2.0.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0/x0do.it-v0.2.0.zip)**
 
 ## Mises à jour
 
-Le propriétaire peut installer les paquets signés dans les paramètres. cURL, Sodium, ZIP, Tokenizer et des droits en écriture sont requis. Ni PHP CLI ni cron ne sont nécessaires. La version 0.2.0-rc.7 prend en charge les migrations réversibles sans modifier la base actuelle. Node.js se met à jour séparément.
+Le propriétaire peut installer les paquets signés dans les paramètres. cURL, Sodium, ZIP, Tokenizer et des droits en écriture sont requis. Ni PHP CLI ni cron ne sont nécessaires. La version 0.2.0 prend en charge les migrations réversibles sans modifier la base actuelle. Node.js se met à jour séparément.
 
 ## Contributions et licence
 

@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.2.0--rc.7-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.7) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.2.0-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/es/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -37,16 +37,16 @@ La interfaz está disponible en inglés, ruso, ucraniano, español, alemán, fra
 
 Requisitos: PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache con mod_rewrite o una configuración equivalente de Nginx. PHP necesita permisos de escritura en `core/config/` y `uploads/`.
 
-1. Descarga el ZIP de instalación de la versión preliminar.
+1. Descarga el ZIP de instalación de la versión estable.
 2. Extrae el archivo en la raíz vacía del sitio. Bloquea el acceso HTTP directo a `core/` y a los archivos ocultos privados.
 3. Abre `/install`, completa Launch Studio y crea la cuenta del propietario.
 4. Inicia sesión y visita `/cpanel`.
 
-**[x0do.it-v0.2.0-rc.7.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.7/x0do.it-v0.2.0-rc.7.zip)**
+**[x0do.it-v0.2.0.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0/x0do.it-v0.2.0.zip)**
 
 ## Actualizaciones
 
-El propietario puede instalar paquetes firmados desde los ajustes. Se requieren cURL, Sodium, ZIP, Tokenizer y permisos de escritura, sin PHP CLI ni cron. La versión 0.2.0-rc.7 admite migraciones reversibles sin modificar la base de datos actual. Node.js se actualiza por separado.
+El propietario puede instalar paquetes firmados desde los ajustes. Se requieren cURL, Sodium, ZIP, Tokenizer y permisos de escritura, sin PHP CLI ni cron. La versión 0.2.0 admite migraciones reversibles sin modificar la base de datos actual. Node.js se actualiza por separado.
 
 ## Contribuciones y licencia
 

@@ -263,7 +263,7 @@
     }
 
     function setModalOpen(modal, open) {
-        if (!modal) return;
+        if (!modal || (!open && modal.querySelector('form[aria-busy="true"]'))) return;
         modal.classList.toggle('visible', open);
         modal.setAttribute('aria-hidden', open ? 'false' : 'true');
         modal.hidden = !open;
@@ -401,13 +401,10 @@
             const total = currentItems.length + selectedFiles.length;
             if (mode === 'gallery') {
                 counter.textContent = total + (" " + window.tr("изображений"));
-                counter.classList.toggle('is-full', total >= 20);
             } else if (selectedFiles.length > 0) {
                 counter.textContent = selectedFiles[0].name;
-                counter.classList.remove('is-full');
             } else {
                 counter.textContent = currentItems.length > 0 ? (window.tr("Текущее изображение")) : (window.tr("Файл не выбран"));
-                counter.classList.remove('is-full');
             }
         }
     }
@@ -434,7 +431,7 @@
             widget.__cpanelSelectedFiles = [];
             widget.__cpanelObjectUrls = [];
 
-            const { input, counter, mode } = getMediaWidgetParts(widget);
+            const { input, mode } = getMediaWidgetParts(widget);
             const browse = widget.querySelector('[data-cpanel-media-browse]');
             const dropzone = widget.querySelector('[data-cpanel-media-dropzone]');
             if (!input || !dropzone) return;
@@ -447,7 +444,7 @@
                 const picked = Array.from(input.files || []).filter(isCpanelImageFile);
                 const current = mode === 'gallery' ? (widget.__cpanelSelectedFiles || []) : [];
                 widget.__cpanelSelectedFiles = mode === 'gallery'
-                    ? current.concat(picked).slice(0, 20)
+                    ? current.concat(picked)
                     : picked.slice(0, 1);
                 syncMediaInputFiles(widget, input);
                 renderMediaWidget(widget);
@@ -471,15 +468,12 @@
                 const dropped = Array.from(event.dataTransfer.files || []).filter(isCpanelImageFile);
                 const current = mode === 'gallery' ? (widget.__cpanelSelectedFiles || []) : [];
                 widget.__cpanelSelectedFiles = mode === 'gallery'
-                    ? current.concat(dropped).slice(0, 20)
+                    ? current.concat(dropped)
                     : dropped.slice(0, 1);
                 syncMediaInputFiles(widget, input);
                 renderMediaWidget(widget);
             });
 
-            if (counter) {
-                counter.classList.remove('is-full');
-            }
             renderMediaWidget(widget);
         });
     }
@@ -1149,27 +1143,77 @@
             setValue('cpanel-project-full-descr', data.full_descr);
             setValue('cpanel-project-tech', data.tech);
             setMediaWidgetValue('cpanel-project-image-current', data.image);
-            setValue('cpanel-project-link', data.link);
+            setValue('cpanel-project-link', data.link === '#' ? '' : data.link);
             setMediaWidgetValue('cpanel-project-gallery', data.gallery);
         }
 
         openModal('project', trigger);
     };
 
-    window.cpanelSaveProject = function(event) {
+    window.cpanelSaveProject = async function(event) {
         event.preventDefault();
-        const form = event.target && event.target.closest ? event.target.closest('form') : event.currentTarget;
-        adminRequest('save_project', new FormData(form))
-            .then(data => {
-                if (data.status === 'success') {
-                    notify(data.message || (window.tr("Проект сохранен.")), 'success');
-                    window.cpanelCloseModal('project');
-                    reload('/cpanel/projects');
-                } else {
-                    notify(data.message || (window.tr("Не удалось сохранить проект.")), 'error');
+        const form = event.target.closest('form');
+        if (form.inert) return;
+        const widget = form.querySelector('[data-cpanel-media="gallery"]');
+        const { input, current } = getMediaWidgetParts(widget);
+        const maxFiles = Math.min(Number(form.dataset.maxFiles) || 16, 16);
+        const maxBytes = Math.min(Number(form.dataset.maxPost) || Infinity, 32 * 1024 * 1024) - 128 * 1024;
+        const pending = widget.__cpanelSelectedFiles.slice();
+        const creating = !Number(form.elements.project_id.value);
+        form.inert = true;
+        form.setAttribute('aria-busy', 'true');
+        try {
+            do {
+                const body = new FormData(form);
+                body.delete('gallery_files[]');
+                const cover = body.get('image_file');
+                const hasCover = Boolean(cover && cover.name);
+                if (!hasCover) body.delete('image_file');
+                let bytes = hasCover ? cover.size : 0;
+                let count = 0;
+                for (const file of pending) {
+                    if (count + Number(hasCover) >= maxFiles || bytes + file.size > maxBytes) break;
+                    body.append('gallery_files[]', file);
+                    bytes += file.size;
+                    count++;
                 }
-            })
-            .catch(() => notify((window.tr("Не удалось связаться с сервером.")), 'error'));
+                if (bytes > maxBytes || (pending.length && !count && !hasCover)) {
+                    notify(window.tr("Сервер принял не все изображения. Попробуйте загрузить меньше файлов."), 'error');
+                    return;
+                }
+                const original = projectsDb[body.get('project_id')];
+                body.set('original_gallery', original ? original.gallery : '');
+                body.set('expected_gallery_count', String(count));
+                const data = await adminRequest('save_project', body);
+                if (data.status !== 'success' || data.accepted !== count || !data.project_id) {
+                    notify(data.message || window.tr("Не удалось сохранить проект."), 'error');
+                    return;
+                }
+
+                // A retry must start with the first unconfirmed file, even on a new project.
+                form.elements.project_id.value = data.project_id;
+                current.value = data.gallery;
+                projectsDb[data.project_id] = {
+                    id: data.project_id, gallery: data.gallery, image: data.image,
+                    title: body.get('title'), category: body.get('category'), descr: body.get('descr'),
+                    full_descr: body.get('full_descr'), tech: body.get('tech'), link: body.get('link')
+                };
+                if (hasCover) setMediaWidgetValue('cpanel-project-image-current', data.image);
+                pending.splice(0, count);
+                widget.__cpanelSelectedFiles = pending;
+                syncMediaInputFiles(widget, input);
+            } while (pending.length);
+        } catch {
+            notify(window.tr("Не удалось связаться с сервером."), 'error');
+            return;
+        } finally {
+            form.inert = false;
+            form.removeAttribute('aria-busy');
+            renderMediaWidget(widget);
+        }
+        notify(creating ? window.tr("Проект добавлен!") : window.tr("Проект обновлен!"), 'success');
+        window.cpanelCloseModal('project');
+        reload('/cpanel/projects');
     };
 
     window.cpanelSaveSettings = function(event) {

@@ -1399,10 +1399,6 @@
         white-space: nowrap;
     }
 
-    .cpanel-media-counter.is-full {
-        color: var(--cpanel-warning);
-    }
-
     .cpanel-settings-form {
         overflow: visible;
     }

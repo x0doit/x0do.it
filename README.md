@@ -9,7 +9,7 @@
 A self-hosted portfolio and publishing engine built with PHP, MySQL, and a Material-inspired interface.
 
 [![GitHub stars](https://img.shields.io/github/stars/x0doit/x0do.it?style=for-the-badge&logo=github&color=8152a3)](https://github.com/x0doit/x0do.it/stargazers)
-[![Release](https://img.shields.io/badge/release-0.2.0--rc.7-8152a3?style=for-the-badge&logo=github)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.7)
+[![Release](https://img.shields.io/badge/release-0.2.0-8152a3?style=for-the-badge&logo=github)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0)
 [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
 [![MySQL](https://img.shields.io/badge/MySQL-8%2B-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -17,7 +17,7 @@ A self-hosted portfolio and publishing engine built with PHP, MySQL, and a Mater
 
 [English](README.md) · [Русский](docs/i18n/README.ru.md) · [Українська](docs/i18n/README.uk.md) · [Español](docs/i18n/README.es.md) · [Deutsch](docs/i18n/README.de.md) · [Français](docs/i18n/README.fr.md) · [简体中文](docs/i18n/README.zh-CN.md)
 
-**[Download the pre-release](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.7)** · [Installation](#quick-start) · [Contributing](#contribute) · [License](LICENSE)
+**[Download 0.2.0](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0)** · [Installation](#quick-start) · [Contributing](#contribute) · [License](LICENSE)
 
 Created by **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
@@ -67,11 +67,11 @@ x0do.it brings a personal portfolio, blog, accounts, comments and a dedicated co
 - Apache with mod_rewrite, or equivalent Nginx routing and access rules.
 - PHP write access to `core/config/` and the media directory `uploads/`.
 - Node.js 20+ for the optional realtime service.
-- cURL, Sodium, ZIP, Tokenizer and writable engine files for updates. No PHP CLI is required by Update Engine 2.0.
+- cURL, Sodium, ZIP, Tokenizer and writable engine files for updates. No PHP CLI is required by Update Engine 2.1.
 
 ### Install
 
-1. Download [x0do.it-v0.2.0-rc.7.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.7/x0do.it-v0.2.0-rc.7.zip).
+1. Download [x0do.it-v0.2.0.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0/x0do.it-v0.2.0.zip).
 2. Extract its contents into an empty website document root.
 3. Configure your web server to route application requests to `index.php` and installation requests to `install.php`. Deny direct HTTP access to `core/` and private dotfiles. Apache rules are included.
 4. Open `/install` and follow Launch Studio. Choose guided setup or quick launch.
@@ -123,10 +123,10 @@ For deployment, configure the public host, allowed origins and port using the se
 
 ### Updates
 
-The primary owner can install signed packages from **Settings → Updates**. No GitHub token, PHP CLI or cron job is required. Update Engine 2.1 supports versioned, reversible database migrations. The 0.2.0-rc.7 bridge itself does not change the database. Node.js is managed separately.
+The primary owner can install signed packages from **Settings → Updates**. No GitHub token, PHP CLI or cron job is required. Update Engine 2.1 supports versioned, reversible database migrations. All 0.2.0 release candidates can upgrade directly to 0.2.0 without a schema change. Node.js is managed separately.
 
 > [!NOTE]
-> The public delivery channel at `updates.x0do.it` is active. Update Engine 2.1 validates the candidate in a separate browser-driven HTTP request and rolls back an interrupted or failed update. Installations predating 0.2 require a one-time controlled base upgrade because their original updater cannot replace its own bootstrap. This remains a pre-release.
+> The public delivery channel at `updates.x0do.it` is active. Update Engine 2.1 validates the candidate in a separate browser-driven HTTP request and rolls back an interrupted or failed update. Installations predating 0.2 require a one-time controlled base upgrade because their original updater cannot replace its own bootstrap.
 
 Back up your database and media together before upgrading a production installation.
 

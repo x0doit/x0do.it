@@ -46,3 +46,16 @@ $view = site_content_row('projects', $project);
 check($view['descr'] === 'Edited' && $view['title'] === 'Карты', 'Only stale field falls back');
 check(!site_content_matches('маршрут', $project, $view), 'Stale translations cannot match search');
 echo "Content translation tests passed.\n";
+
+require __DIR__ . '/../core/admin/actions/uploads.php';
+$gallery = array_map(static fn($n) => "/uploads/projects/1/gallery/$n.png", range(1, 37));
+$gallery[] = 'https://example.test/' . str_repeat('a', 256) . '.png';
+check(admin_split_media_list(admin_join_media_list($gallery)) === $gallery, 'Gallery truncated on edit');
+$overflow = false;
+try {
+    admin_join_media_list([str_repeat('я', 32768)]);
+} catch (RuntimeException $error) {
+    $overflow = true;
+}
+check($overflow, 'Gallery exceeds TEXT byte limit');
+echo "Gallery storage tests passed.\n";

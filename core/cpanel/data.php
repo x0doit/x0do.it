@@ -195,6 +195,10 @@ if (!function_exists('cpanel_projects_json')) {
         $projects_json = [];
         $projects_full = cpanel_list($db->super_query("SELECT * FROM `" . DBPREFIX . "_projects`", true));
         foreach ($projects_full as $project) {
+            // The editor writes plain input values back through textFilter().
+            foreach (['title', 'category', 'descr', 'full_descr', 'tech', 'link'] as $key) {
+                $project[$key] = htmlspecialchars_decode((string)($project[$key] ?? ''), ENT_QUOTES);
+            }
             $projects_json[intval($project['id'])] = [
                 'id' => intval($project['id']),
                 'title' => $project['title'],

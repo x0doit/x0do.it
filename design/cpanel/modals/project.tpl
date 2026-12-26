@@ -4,7 +4,8 @@
             <h3 id="cpanel-project-modal-title">{i18n:f45edf0068510853}</h3>
             <button type="button" class="cpanel-icon-btn" data-cpanel-action="close-modal" data-cpanel-modal="project" title="{i18n:a7a4033657e89fc9}"><i class="fas fa-times"></i></button>
         </div>
-        <form class="cpanel-form" id="cpanel-project-form" data-cpanel-form="project" enctype="multipart/form-data">
+        <form class="cpanel-form" id="cpanel-project-form" data-cpanel-form="project" enctype="multipart/form-data"
+              data-max-files="{max-files}" data-max-post="{max-post}">
             <input type="hidden" name="project_id" id="cpanel-project-id" value="0">
             <div class="cpanel-form__body">
                 <div class="cpanel-form-grid">

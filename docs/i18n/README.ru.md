@@ -8,7 +8,7 @@
 
 **[Daniel Chepela (x0doit)](https://github.com/x0doit)** · [x0do.it](https://x0do.it)
 
-[![Release](https://img.shields.io/badge/release-0.2.0--rc.7-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0-rc.7) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
+[![Release](https://img.shields.io/badge/release-0.2.0-8152a3?style=for-the-badge)](https://github.com/x0doit/x0do.it/releases/tag/v0.2.0) [![License](https://img.shields.io/badge/license-source--available-30343b?style=for-the-badge)](../../LICENSE)
 
 <img src="../screenshots/ru/portfolio.png" alt="x0do.it portfolio" width="100%" />
 
@@ -37,16 +37,16 @@ x0do.it — автономный движок портфолио и блога �
 
 Требования: PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache с mod_rewrite или эквивалентная конфигурация Nginx. PHP нужны права записи в `core/config/` и `uploads/`.
 
-1. Скачайте установочный ZIP со страницы пре-релиза.
+1. Скачайте установочный ZIP со страницы стабильного релиза.
 2. Распакуйте архив в пустой корень сайта. Заблокируйте прямой HTTP-доступ к `core/` и скрытым служебным файлам.
 3. Откройте `/install`, пройдите Launch Studio и создайте владельца.
 4. Войдите в аккаунт и откройте `/cpanel`.
 
-**[x0do.it-v0.2.0-rc.7.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0-rc.7/x0do.it-v0.2.0-rc.7.zip)**
+**[x0do.it-v0.2.0.zip](https://github.com/x0doit/x0do.it/releases/download/v0.2.0/x0do.it-v0.2.0.zip)**
 
 ## Обновления
 
-Владелец устанавливает подписанные пакеты в разделе **Настройки → Обновления**. Нужны cURL, Sodium, ZIP, Tokenizer и права записи. PHP CLI и cron не требуются. Версия 0.2.0-rc.7 добавляет поддержку обратимых миграций без изменения текущей базы. Node.js обновляется отдельно.
+Владелец устанавливает подписанные пакеты в разделе **Настройки → Обновления**. Нужны cURL, Sodium, ZIP, Tokenizer и права записи. PHP CLI и cron не требуются. Версия 0.2.0 добавляет поддержку обратимых миграций без изменения текущей базы. Node.js обновляется отдельно.
 
 ## Участие и лицензия
 

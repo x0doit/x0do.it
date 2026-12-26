@@ -149,8 +149,8 @@ if (!function_exists('admin_upload_image_file')) {
 }
 
 if (!function_exists('admin_split_media_list')) {
-    function admin_split_media_list($value, $limit = 20) {
-        $value = html_entity_decode((string)$value, ENT_QUOTES, 'UTF-8');
+    function admin_split_media_list($value) {
+        $value = (string)$value;
         $chunks = preg_split('/[\r\n,]+/', $value) ?: [];
         $items = [];
 
@@ -164,10 +164,7 @@ if (!function_exists('admin_split_media_list')) {
                 continue;
             }
 
-            $items[] = mb_substr($media, 0, 255, 'UTF-8');
-            if (count($items) >= $limit) {
-                break;
-            }
+            $items[] = $media;
         }
 
         return array_values(array_unique($items));
@@ -184,7 +181,12 @@ if (!function_exists('admin_join_media_list')) {
             }
         }
 
-        return implode(',', array_values(array_unique($safe)));
+        $gallery = implode(',', array_values(array_unique($safe)));
+        // MySQL TEXT is limited in bytes, not in characters or image count.
+        if (strlen($gallery) > 65535) {
+            throw new RuntimeException(tr('Список изображений слишком большой. Уберите часть файлов.'));
+        }
+        return $gallery;
     }
 }
 

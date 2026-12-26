@@ -132,7 +132,10 @@ cpanel_set_template('shell', [
     '{section-note}' => cpanel_e($section_note),
     '{section-content}' => $content,
     '{post-modal}' => cpanel_tpl('modals/post'),
-    '{project-modal}' => cpanel_tpl('modals/project'),
+    '{project-modal}' => cpanel_tpl('modals/project', [
+        '{max-files}' => (int)ini_get('max_file_uploads'),
+        '{max-post}' => function_exists('ini_parse_quantity') ? ini_parse_quantity(ini_get('post_max_size')) : 8388608,
+    ]),
     '{active-dashboard}' => $section === 'dashboard' ? 'active' : '',
     '{active-blog}' => $section === 'blog' ? 'active' : '',
     '{active-projects}' => $section === 'projects' ? 'active' : '',

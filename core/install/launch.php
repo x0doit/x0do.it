@@ -7,6 +7,7 @@ defined('Just') OR die('Hacking!');
 
 require_once CORE_DIR . '/admin/actions/uploads.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/migration_db.php';
 
 if (!function_exists('launch_template')) {
     function launch_template($name, array $vars = []) {
@@ -215,6 +216,7 @@ if (!function_exists('launch_process_finish')) {
         $db = null;
         $files = [];
         $owns_schema = false;
+        $extension = null;
         try {
             if (launch_is_installed() || is_file($pending)) {
                 throw new RuntimeException((tr('Сайт уже установлен или установка была прервана.')));
@@ -243,10 +245,16 @@ if (!function_exists('launch_process_finish')) {
             launch_write_install_file($pending, 'Launch Studio');
             $owns_schema = true;
             launch_schema_create_tables($db);
+            $steps = migration_read(ROOT_DIR);
+            if ($steps) {
+                $extension = migration_snapshot($db, $steps, 1);
+                migration_create_tables($db, $extension);
+            }
             if (!mysqli_begin_transaction($mysqli)) {
                 throw new RuntimeException((tr('Не удалось начать запись настроек.')));
             }
             launch_save_initial_content($db, $admin, $url, $files);
+            if ($steps) migration_write_settings($db, migration_snapshot($db, $steps, 1, true));
             launch_write_db_config($db_host, $db_name, $db_user, $db_pass, $db_prefix, 'utf8');
             $files[] = '/core/config/db.php';
             launch_write_realtime_config($url);
@@ -267,7 +275,10 @@ if (!function_exists('launch_process_finish')) {
                 foreach (array_reverse($files) as $file) {
                     $cleaned = @unlink(ROOT_DIR . $file) && $cleaned;
                 }
-                try { launch_schema_drop_install_tables($db); }
+                try {
+                    if ($extension) migration_drop_created($db, $extension);
+                    launch_schema_drop_install_tables($db);
+                }
                 catch (Throwable $cleanup_error) {
                     $cleaned = false;
                     error_log('Launch Studio cleanup: ' . $cleanup_error->getMessage());

@@ -6,6 +6,7 @@ define('Just', true);
 define('ROOT_DIR', dirname(__DIR__, 2));
 require ROOT_DIR . '/core/config/i18n.php';
 require __DIR__ . '/common.php';
+require ROOT_DIR . '/core/install/migration_plan.php';
 
 function update_inventory(string $root): array {
     $files = [];
@@ -52,6 +53,8 @@ try {
             throw new RuntimeException('Requires a new base distribution: ' . $path);
         }
     }
+    $migrations = migration_transition($old, $next);
+    if ($migrations === null) throw new RuntimeException('Install the migration bridge first');
     $before = update_inventory($old);
     $after = update_inventory($next);
     $files = [];
@@ -79,7 +82,8 @@ try {
         $payload = json_encode([
             'format' => 1, 'from' => $from['version'], 'version' => $to['version'], 'schema' => $from['schema'],
             'size' => filesize($temporary), 'sha256' => hash_file('sha256', $temporary), 'files' => $files,
-        ], JSON_THROW_ON_ERROR);
+        ] + ($migrations ? ['migrations' => $migrations] : []), JSON_THROW_ON_ERROR);
+        if (strlen($payload) > 390000) throw new RuntimeException('Signed manifest exceeds client limits');
         $signed = ['payload' => base64_encode($payload), 'signature' => base64_encode(sodium_crypto_sign_detached($payload, $secret))];
         if (!rename($temporary, $archive)) throw new RuntimeException('Cannot publish update archive');
         update_save($manifest, $signed);

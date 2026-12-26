@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/lib.php';
+define('Just', true);
+require_once dirname(__DIR__, 2) . '/core/install/migration_plan.php';
 
 function command(array $args): void {
     $process = proc_open($args, [0 => ['pipe', 'r'], 1 => STDOUT, 2 => STDERR], $pipes, dirname(__DIR__, 2));
@@ -81,7 +83,12 @@ function sign_envelope(array $payload, string $secret): string {
     return json_encode(['payload' => base64_encode($json), 'signature' => base64_encode(sodium_crypto_sign_detached($json, $secret))], JSON_THROW_ON_ERROR);
 }
 
-function publish_transition(array $release, string $from, string $to, array $old, array $new, array $changes, string $work, string $secret): void {
+function publish_transition(array $release, string $from, string $to, array $old, array $new, array $changes, string $work, string $secret): bool {
+    $migrations = migration_transition($old['directory'], $new['directory']);
+    if ($migrations === null) {
+        echo 'Migration bridge required before ' . $from . ' -> ' . $to . PHP_EOL;
+        return false;
+    }
     $assets = release_assets($release);
     $name = $from . '--' . $to;
     $zipName = $name . '.zip';
@@ -99,6 +106,7 @@ function publish_transition(array $release, string $from, string $to, array $old
     }
     $payload = ['format' => 1, 'from' => $from, 'version' => $to, 'schema' => 1, 'size' => filesize($zip),
         'sha256' => hash_file('sha256', $zip), 'files' => $changes];
+    if ($migrations) $payload['migrations'] = $migrations;
     verify_update_zip($zip, $payload);
     if (isset($assets[$manifestName])) {
         $bytes = asset_download($release, $assets[$manifestName], 524288);
@@ -106,12 +114,15 @@ function publish_transition(array $release, string $from, string $to, array $old
         ksort($existing['files']);
         if ($existing !== $payload) release_fail('Existing manifest differs from expected transition');
         echo 'Already published: ' . $name . PHP_EOL;
-        return;
+        return true;
     }
-    atomic_publish($manifest, sign_envelope($payload, $secret));
+    $bytes = sign_envelope($payload, $secret);
+    if (strlen($bytes) > 524288) release_fail('Manifest exceeds client limits');
+    atomic_publish($manifest, $bytes);
     verify_manifest(file_get_contents($manifest), $from, $to);
     if (!isset($assets[$zipName])) command(['gh', 'release', 'upload', 'v' . $to, $zip, '--repo', RELEASE_REPO]);
     command(['gh', 'release', 'upload', 'v' . $to, $manifest, '--repo', RELEASE_REPO]);
+    return true;
 }
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) return;
@@ -141,8 +152,7 @@ try {
                 echo 'No compatible engine transition: ' . $from . ' -> ' . $to . PHP_EOL;
                 continue;
             }
-            publish_transition($releases[$to], $from, $to, $old, $current, $changes, $work, $secret);
-            ++$published;
+            if (publish_transition($releases[$to], $from, $to, $old, $current, $changes, $work, $secret)) ++$published;
         }
         echo 'Compatible transitions: ' . $published . PHP_EOL;
     } finally {

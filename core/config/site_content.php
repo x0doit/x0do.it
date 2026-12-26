@@ -8,6 +8,13 @@
 
 defined('Just') OR die('Hacking!');
 
+// Both the public front controller and Launch Studio pass here after the
+// update gate and before their first site query.
+if (isset($GLOBALS['update_probe']) || is_file(ROOT_DIR . '/core/config/update-state/database.json')) {
+    require_once ROOT_DIR . '/core/install/migration_runtime.php';
+    migration_boot(update_state_dir() . '/database.json');
+}
+
 if (!function_exists('site_default_settings')) {
     function site_default_settings() {
         global $config;

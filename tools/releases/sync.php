@@ -38,7 +38,8 @@ function synchronize(array $releases, string $directory, ?callable $download = n
                     // Preserve them only when the signed file changes are identical.
                     ksort($previous['files']);
                     ksort($payload['files']);
-                    if ($previous['files'] !== $payload['files']) release_fail('Attempt to replace a published transition');
+                    if ($previous['files'] !== $payload['files'] ||
+                        ($previous['migrations'] ?? []) !== ($payload['migrations'] ?? [])) release_fail('Attempt to replace a published transition');
                     verify_update_zip($zipPath, $previous);
                     $selected[$from] = true;
                     continue;

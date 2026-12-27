@@ -6,16 +6,36 @@ function site_languages(): array {
     return ['en' => 'English', 'ru' => 'Русский', 'uk' => 'Українська', 'es' => 'Español', 'de' => 'Deutsch', 'fr' => 'Français', 'zh-CN' => '简体中文'];
 }
 
+function site_language_policy(): array {
+    global $config;
+    $settings = $config['site_settings'] ?? [];
+    $languages = site_languages();
+    $default = $settings['language'] ?? 'en';
+    if (!isset($languages[$default])) $default = 'en';
+    $order = explode(',', $settings['language_order'] ?? '');
+    $ordered = array_replace(array_intersect_key(array_flip($order), $languages), $languages);
+    $enabled = array_intersect_key($ordered, array_flip(explode(',', $settings['language_enabled'] ?? '')));
+    $enabled = $enabled ? $enabled + [$default => $languages[$default]] : $ordered;
+    return [
+        'default' => $default, 'ordered' => $ordered, 'enabled' => $enabled,
+        'auto' => ($settings['language_auto'] ?? '1') === '1',
+        'redirect' => ($settings['language_fallback'] ?? '') === 'redirect',
+    ];
+}
+
 function site_locale(): string {
+    if (isset($GLOBALS['route_locale'])) return $GLOBALS['route_locale'];
+    $policy = site_language_policy();
     $value = site_locale_preference();
     if ($value !== 'auto') return $value;
+    if (!$policy['auto']) return $policy['default'];
     $matches = [];
     foreach (explode(',', $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '') as $index => $language) {
         $parts = explode(';', $language);
         $code = strtolower(trim(array_shift($parts)));
         $code = explode('-', $code, 2)[0];
         if ($code === 'zh') $code = 'zh-CN';
-        if (!isset(site_languages()[$code])) continue;
+        if (!isset($policy['enabled'][$code])) continue;
         $weight = 1.0;
         foreach ($parts as $part) {
             if (preg_match('/^\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)\s*$/iD', $part, $match)) $weight = (float)$match[1];
@@ -24,15 +44,12 @@ function site_locale(): string {
     }
     usort($matches, static fn($a, $b) => ($b[1] <=> $a[1]) ?: ($a[2] <=> $b[2]));
     if ($matches) return $matches[0][0];
-    global $config;
-    $default = $config['site_settings']['language'] ?? '';
-    if (is_string($default) && isset(site_languages()[$default])) return $default;
-    return 'en';
+    return $policy['default'];
 }
 
 function site_locale_preference(): string {
     $value = $GLOBALS['site_locale'] ?? $_COOKIE['site_locale'] ?? '';
-    return is_string($value) && isset(site_languages()[$value]) ? $value : 'auto';
+    return is_string($value) && isset(site_language_policy()['enabled'][$value]) ? $value : 'auto';
 }
 
 function site_locale_init(): void {
@@ -100,13 +117,15 @@ function site_locale_tokens(): array {
 }
 
 function site_language_switch(): string {
-    $selected = site_locale_preference();
+    $policy = site_language_policy();
+    $selected = $GLOBALS['route_locale'] ?? site_locale_preference();
+    if (!$policy['auto'] && $selected === 'auto') $selected = $policy['default'];
     $choice = static function ($code, $label) use ($selected) {
         $active = $code === $selected;
         return '<button type="button" data-site-language="' . $code . '" aria-pressed="' . ($active ? 'true' : 'false') . '"><span>' . $label . '</span><i class="fas fa-check" aria-hidden="true"></i></button>';
     };
-    $html = '<div class="site-preferences"><details class="site-preference"><summary aria-label="' . tr_html('Язык') . '" title="' . tr_html('Язык') . '"><i class="fas fa-globe" aria-hidden="true"></i><span class="site-locale-code">' . strtoupper(explode('-', site_locale())[0]) . '</span></summary><div class="site-preference-menu"><div class="site-preference-title">' . tr_html('Язык') . '</div>' . $choice('auto', tr_html('Автоматически'));
-    foreach (site_languages() as $code => $label) {
+    $html = '<div class="site-preferences"><details class="site-preference"><summary aria-label="' . tr_html('Язык') . '" title="' . tr_html('Язык') . '"><i class="fas fa-globe" aria-hidden="true"></i><span class="site-locale-code">' . strtoupper(explode('-', site_locale())[0]) . '</span></summary><div class="site-preference-menu"><div class="site-preference-title">' . tr_html('Язык') . '</div>' . ($policy['auto'] ? $choice('auto', tr_html('Автоматически')) : '');
+    foreach ($policy['enabled'] as $code => $label) {
         $html .= $choice($code, $label);
     }
     $html .= '</div></details><details class="site-preference site-appearance"><summary aria-label="' . tr_html('Оформление') . '" title="' . tr_html('Оформление') . '"><i class="fas fa-circle-half-stroke" data-appearance-icon aria-hidden="true"></i></summary><div class="site-preference-menu"><div class="site-preference-title">' . tr_html('Оформление') . '</div>';

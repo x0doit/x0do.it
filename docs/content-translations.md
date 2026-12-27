@@ -1,8 +1,16 @@
 # Translating site content
 
-The public site reads the selected language from the same switch as the interface.
-The editor always works with the originals. No external service is called and the
-engine does not generate translations.
+## 0.3 preview
+
+Under **Settings → Languages**, the primary owner can choose the default language, reorder the switcher, disable languages, configure browser detection and choose how untranslated detail pages behave. The default is the assumed source language. Set the original language of individual projects and posts in their translation editor when it differs.
+
+Open **Settings → Translations** to review coverage. Choose a language or select missing, draft or outdated fields to open a list of documents. Original fields count toward coverage. The editor keeps drafts private and can publish a field independently. A change to the original invalidates its old translation until reviewed.
+
+An explicit URL such as `/fr/post/12` takes precedence over browser preferences. Unprefixed links still resolve. Only the original and translated pages with current title and body (for projects, the nonempty description fields) qualify for localized search links. A title alone is insufficient. Untranslated detail pages use the configured fallback: show the available text with noindex, or redirect to an available version. Check the site URL before submitting `/sitemap.xml`. Configure the web server to pass this path as well as localized routes to the front controller.
+
+## File dictionaries
+
+Published database translations take priority over dictionaries. Dictionaries are optional and remain supported on both 0.2 and 0.3. No external service is called and the engine does not generate translations.
 
 Create `core/config/content/<locale>.json` on the installed site, using UTF-8
 without a BOM. Supported names: `en`, `ru`, `uk`, `de`, `es`, `fr`, `zh-CN`.

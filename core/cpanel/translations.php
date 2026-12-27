@@ -33,6 +33,10 @@ function translation_sources($db, string $section, int $id, bool $lock = false):
         $row = $db->super_query("SELECT * FROM `" . DBPREFIX . "_$table` WHERE id = " . ($id ?: 1) . $suffix);
         if (!$row) return [];
     }
+    return translation_source_fields($section, $row);
+}
+
+function translation_source_fields(string $section, array $row): array {
     $sources = [];
     if ($section === 'gallery') {
         foreach (explode(',', $row['gallery'] ?? '') as $path) {
@@ -54,7 +58,15 @@ function translation_document($db, string $locale, string $section, int $id, boo
     $list = $db->super_query("SELECT * FROM `$table` WHERE locale = '$locale' AND section = '$section'
         AND entity_id = $id ORDER BY field_key" . ($lock ? ' FOR UPDATE' : ''), true);
     $records = array_column($list, null, 'field_key');
+    $fields = translation_field_states($sources, $records, $locale, $section, $id);
+    // The source-language label is presentation only, not a concurrent text change.
+    $revision = hash('sha256', json_encode([$locale, $section, $id, $sources, array_column($fields, 'value'), $records], JSON_THROW_ON_ERROR));
+    return [$fields, $revision];
+}
+
+function translation_field_states(array $sources, array $records, string $locale, string $section, int $id): array {
     $fields = [];
+    $original = $section !== 'gallery' && $locale === site_source_locale($section, $id);
     foreach ($sources as $key => $source) {
         $record = $records[$key] ?? [];
         $hash = site_source_hash($source);
@@ -67,10 +79,12 @@ function translation_document($db, string $locale, string $section, int $id, boo
             $stale => 'stale', $draft !== null => 'draft', $public !== null => 'published',
             $file !== null => 'file', default => 'empty',
         };
+        if ($status === 'empty' && $original) {
+            $status = 'original';
+        }
         $fields[$key] = ['source' => $source, 'value' => $draft ?? $public ?? $file ?? '', 'status' => $status, 'has_draft' => $draft !== null];
     }
-    $revision = hash('sha256', json_encode([$locale, $section, $id, $fields, $records], JSON_THROW_ON_ERROR));
-    return [$fields, $revision];
+    return $fields;
 }
 
 function translation_reply(int $code, string $message): never {
@@ -146,6 +160,7 @@ function translation_save($db): never {
 }
 
 function translation_screen($db): string {
+    if (($_GET['view'] ?? null) === 'overview') return translation_overview($db);
     $groups = TRANSLATION_GROUPS;
     $languages = site_languages();
     $locale = $_GET['locale'] ?? (site_locale() === 'ru' ? 'en' : 'ru');
@@ -186,7 +201,7 @@ function translation_screen($db): string {
         'contact_submit_text' => 'Кнопка отправки', 'label' => 'Подпись', 'suffix' => 'Суффикс', 'category' => 'Категория',
         'full_descr' => 'Полное описание', 'text' => 'Текст',
     ];
-    $states = ['empty' => 'Нет перевода', 'draft' => 'Черновик', 'published' => 'Опубликовано',
+    $states = ['original' => 'Оригинал', 'empty' => 'Нет перевода', 'draft' => 'Черновик', 'published' => 'Опубликовано',
         'file' => 'Из словаря', 'stale' => 'Оригинал изменён'];
     $rows = '';
     $done = 0;
@@ -196,7 +211,7 @@ function translation_screen($db): string {
         $state = $entry['status'];
         $hasDraft = $hasDraft || $entry['has_draft'];
         $canPublish = $canPublish || $state === 'draft';
-        if (in_array($state, ['file', 'published'], true)) ++$done;
+        if (in_array($state, ['original', 'file', 'published'], true)) ++$done;
         $source = cpanel_e($entry['source']);
         $label = $section === 'gallery' ? tr_html('Подпись') . ' · ' . cpanel_e(basename($entry['source'])) : tr_html($labels[$field]);
         $height = min(16, max(2, (int)ceil(mb_strlen($entry['source']) / 55)));
@@ -220,7 +235,10 @@ function translation_screen($db): string {
         '{original}' => tr_html('Оригинал'), '{discard}' => tr_html('Удалить черновик'),
         '{draft}' => tr_html('Сохранить черновик'), '{publish}' => tr_html('Опубликовать'),
     ]);
-    return '<div class="translation-workbench"><div class="translation-toolbar"><nav>' . $tabs . '</nav>'
+    $original = in_array($section, ['posts', 'projects'], true) && $items ? translation_original_form($section, $id, $token) : '';
+    return '<div class="translation-workbench"><div class="translation-context"><a href="/cpanel/settings/translations?view=overview">'
+        . '<i class="fas fa-arrow-left"></i> ' . tr_html('Обзор переводов') . '</a>' . $original . '</div>'
+        . '<div class="translation-toolbar"><nav>' . $tabs . '</nav>'
         . '<label class="cpanel-field"><span>' . tr_html('Язык перевода') . '</span><select data-translation-locale data-group="'
         . $section . '" data-entity="' . $id . '">' . $options . '</select></label></div>'
         . '<div class="translation-layout">' . $nav . $editor . '</div></div>';

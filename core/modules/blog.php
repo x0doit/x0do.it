@@ -204,6 +204,7 @@ if ($app === 'post') {
         exit;
     }
 
+    site_detail_page('posts', $post);
     $post = site_content_row('posts', $post, single: true);
     $summary = trim(preg_replace('/\s+/u', ' ', $post['text'] ?? '') ?? '');
     if ($summary !== '') $config['descr'] = mb_strimwidth($summary, 0, 180, '…', 'UTF-8');
@@ -290,11 +291,14 @@ if ($app === 'post') {
 
     $search_query = site_content_query();
     $db_posts = [];
+    $page_list = [];
     foreach ($db->super_query("SELECT * FROM `" . DBPREFIX . "_posts` ORDER BY date DESC", true) as $row) {
+        $page_list[] = $row;
         $post = site_content_row('posts', $row);
         if (site_content_matches($search_query, $row, $post)) $db_posts[] = $post;
     }
 
+    $GLOBALS['page_locales'] = site_list_locales('posts', $page_list);
     $posts_html = '';
     if (is_array($db_posts) && count($db_posts) > 0) {
         $idx = 0;
@@ -315,7 +319,7 @@ if ($app === 'post') {
             }
 
             $posts_html .= '<li class="' . $p_item_class . ' ' . $l_class . '">';
-            $posts_html .= '  <a href="/post/' . $post['id'] . '" class="' . $g_class . '">';
+            $posts_html .= '  <a href="/' . site_locale() . '/post/' . $post['id'] . '" class="' . $g_class . '">';
             $posts_html .= '    <div class="post-item-container" style="background-image: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.55)), url(' . htmlspecialchars($post['image'], ENT_QUOTES, 'UTF-8') . '); background-size: cover; background-position: center;">';
             $posts_html .= '      <span class="post-item-icon">';
             $posts_html .= '        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M7 17L17 7M7 7h10v10"/></svg>';

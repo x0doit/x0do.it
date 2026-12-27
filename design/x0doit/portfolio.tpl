@@ -77,7 +77,7 @@
         <p id="portfolio-featured-empty" {featured-empty-hidden}>{i18n:fa3ee86773970cc5}</p>
 
         <div style="text-align: center; margin-top: 50px;">
-            <a href="/projects" class="m3-button m3-button--filled" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+            <a href="{locale-root}/projects" class="m3-button m3-button--filled" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
                 <span>{portfolio-button-text}</span>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>

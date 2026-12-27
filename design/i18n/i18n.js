@@ -105,6 +105,11 @@
     function changeLanguage(language) {
         const url = new URL(location.href);
         url.searchParams.delete('lang');
+        const match = url.pathname.match(/^\/(?:(?:en|ru|uk|es|de|fr|zh-CN)\/)?(blog|projects|(?:post|project)\/[1-9]\d*|portfolio)?\/?$/i);
+        if (match) {
+            const path = match[1] && match[1] !== 'portfolio' ? match[1] : '';
+            url.pathname = (language === 'auto' ? '' : '/' + language) + '/' + path;
+        }
         const anchors = Array.from(document.querySelectorAll('main section[id], main article[id], main [id]:not(input):not(textarea):not(select), .cpanel-workspace [id]')).filter(el => {
             const rect = el.getBoundingClientRect();
             return rect.width && rect.height && rect.top <= 180 && rect.bottom > 180;

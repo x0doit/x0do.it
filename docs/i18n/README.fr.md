@@ -48,7 +48,7 @@ Prérequis : PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache avec 
 
 Le propriétaire peut installer les paquets signés dans les paramètres. cURL, Sodium, ZIP, Tokenizer et des droits en écriture sont requis. Ni PHP CLI ni cron ne sont nécessaires. La version 0.2.0 prend en charge les migrations réversibles sans modifier la base actuelle. Node.js se met à jour séparément.
 
-**[0.3.0-rc.1](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.1)** · Le propriétaire peut enregistrer des brouillons, publier les traductions champ par champ et les réviser lorsque le texte source change. Testez les préversions sur une copie isolée du site. Le canal stable ne les propose pas.
+**[0.3.0-rc.2](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.2)** · Le propriétaire peut configurer les langues, suivre les traductions et publier des URL par langue. Testez les préversions sur une copie isolée.
 
 ## Contributions et licence
 

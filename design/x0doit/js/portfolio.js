@@ -13,6 +13,7 @@
 
     const Router = {
         initialized: false,
+        requestId: 0,
         shouldHardNavigate(href, link) {
             if (link && (link.classList.contains('dont-react') || link.getAttribute('target') === '_blank')) {
                 return true;
@@ -124,7 +125,7 @@
                         }
                     } else {
                         e.preventDefault();
-                        this.navigate('/' + href);
+                        this.navigate('/' + window.x0doitLocale + '/' + href);
                     }
                     return;
                 }
@@ -141,6 +142,7 @@
         },
 
         navigate(url, push = true) {
+            const requestId = ++this.requestId;
             const contentContainer = document.getElementById('spa-content');
             if (!contentContainer) {
                 window.location.href = url;
@@ -165,6 +167,13 @@
             })
             .then(res => {
                 if (!res.ok) throw new Error('Network error');
+                if (res.redirected || res.headers.get('Content-Language') !== window.x0doitLocale) {
+                    const destination = new URL(res.url);
+                    destination.searchParams.delete('ajax');
+                    destination.searchParams.delete('_spa_ts');
+                    if (requestId === this.requestId) location.assign(destination.href);
+                    return null;
+                }
                 return res.json();
             });
 
@@ -172,15 +181,22 @@
 
             Promise.all([fetchPromise, delayPromise])
             .then(([data]) => {
+                if (!data || requestId !== this.requestId) return;
                 // Заменяем контент и заголовок
                 document.title = data.title;
                 contentContainer.innerHTML = data.content;
+                const head = contentContainer.querySelector('template[data-page-head]');
+                if (head) {
+                    document.head.querySelectorAll('[data-page-meta]').forEach(el => el.remove());
+                    document.head.append(head.content);
+                    head.remove();
+                }
 
                 // Обновляем состояние меню навигации
                 const navContainer = document.getElementById('m3-header-nav');
                 if (navContainer && typeof data.login !== 'undefined') {
-                    let navHtml = ("<a href=\"/\" class=\"m3-nav__link\">" + window.trHTML("Главная") + "</a>");
-                    navHtml += ("<a href=\"/blog\" class=\"m3-nav__link\">" + window.trHTML("Блог") + "</a>");
+                    let navHtml = ("<a href=\"/" + window.x0doitLocale + "/\" class=\"m3-nav__link\">" + window.trHTML("Главная") + "</a>");
+                    navHtml += ("<a href=\"/" + window.x0doitLocale + "/blog\" class=\"m3-nav__link\">" + window.trHTML("Блог") + "</a>");
                     
                     if (data.login && data.user) {
                         if (data.user.is_admin) {
@@ -226,7 +242,7 @@
             })
             .catch(err => {
                 console.error('SPA Navigation error:', err);
-                window.location.href = url;
+                if (requestId === this.requestId) window.location.href = url;
             });
         }
     };
@@ -427,7 +443,7 @@
 
                 listContainer.style.opacity = '0.5';
 
-                fetch('/blog?search_ajax=1&q=' + encodeURIComponent(query), {
+                fetch('/' + window.x0doitLocale + '/blog?search_ajax=1&q=' + encodeURIComponent(query), {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest'
                     }
@@ -454,7 +470,7 @@
 
                 listContainer.style.opacity = '0.5';
 
-                fetch('/projects?search_ajax=1&q=' + encodeURIComponent(query), {
+                fetch('/' + window.x0doitLocale + '/projects?search_ajax=1&q=' + encodeURIComponent(query), {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest'
                     }

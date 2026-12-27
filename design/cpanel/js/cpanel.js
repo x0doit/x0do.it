@@ -121,7 +121,7 @@
     function settingsTabFromUrl(url) {
         const parsed = url instanceof URL ? url : new URL(String(url || window.location.href), window.location.origin);
         const parts = parsed.pathname.split('/').filter(Boolean);
-        if (parts[0] === 'cpanel' && parts[1] === 'settings' && ['site', 'owner', 'translations', 'updates'].includes(parts[2])) {
+        if (parts[0] === 'cpanel' && parts[1] === 'settings' && ['site', 'owner', 'languages', 'translations', 'updates'].includes(parts[2])) {
             return parts[2];
         }
 
@@ -1321,8 +1321,69 @@
             .catch(() => notify((window.tr("Не удалось связаться с сервером.")), 'error'));
     };
 
+    function languageDirty(form) {
+        form.dataset.path = location.pathname + location.search;
+        form.setAttribute('data-dirty', '');
+    }
+
+    document.addEventListener('click', event => {
+        const button = event.target.closest('[data-move]');
+        if (!button) return;
+        const row = button.closest('.locale-row');
+        if (!row) return;
+        const up = button.dataset.move === 'up';
+        const adjacent = up ? row.previousElementSibling : row.nextElementSibling;
+        if (!adjacent) return;
+        if (up) adjacent.before(row);
+        else adjacent.after(row);
+        button.focus({preventScroll: true});
+        languageDirty(button.form);
+    });
+
+    document.addEventListener('change', event => {
+        const form = event.target.form;
+        if (form?.matches('[data-original-language]')) {
+            form.querySelector('button').disabled = event.target.selectedOptions[0].defaultSelected;
+        }
+        if (!form?.matches('[data-languages]')) return;
+        languageDirty(form);
+        const current = form.querySelector('[data-code="' + form.elements.language.value + '"] input[type="checkbox"]');
+        if (!current.checked && event.target === current) notify(window.tr('Включите основной язык сайта.'), 'error');
+        current.checked = true;
+    });
+
+    document.addEventListener('submit', async event => {
+        const form = event.target;
+        if (!form.matches('[data-languages], [data-original-language]')) return;
+        event.preventDefault();
+        if (form.inert) return;
+        const policy = form.hasAttribute('data-languages');
+        form.inert = true;
+        try {
+            const response = await fetch(location.pathname, {method: 'POST', redirect: 'error', body: new FormData(form)});
+            const result = await response.json();
+            if (result.status !== 'success') {
+                notify(result.message, 'error');
+                return;
+            }
+            form.removeAttribute('data-dirty');
+            if (policy) location.reload();
+            else {
+                const option = form.elements.original.selectedOptions[0];
+                for (const item of form.elements.original.options) item.defaultSelected = item === option;
+                form.querySelector('button').disabled = true;
+                notify(result.message, 'success');
+                if (!translationDirty() && form.isConnected) await cpanelNavigate(location.pathname + location.search, false);
+            }
+        } catch {
+            notify(window.tr('Не удалось связаться с сервером.'), 'error');
+        } finally {
+            form.inert = false;
+        }
+    });
+
     function translationDirty() {
-        return document.querySelector('[data-translations][data-dirty]');
+        return document.querySelector('[data-translations][data-dirty], [data-languages][data-dirty]');
     }
 
     function confirmTranslationLeave() {
@@ -1686,7 +1747,11 @@
         }
 
         event.preventDefault();
-        if (confirmTranslationLeave()) cpanelNavigate(url.pathname + url.search);
+        if (confirmTranslationLeave()) {
+            cpanelNavigate(url.pathname + url.search).then(() => {
+                if (url.hash === '#materials') document.getElementById('materials')?.scrollIntoView();
+            });
+        }
     });
 
     window.addEventListener('popstate', () => {

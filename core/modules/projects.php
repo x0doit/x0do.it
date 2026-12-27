@@ -17,6 +17,7 @@ foreach ($rows as $row) {
     $projects[] = $project;
     if (site_content_matches($search_query, $row, $project)) $db_projects[] = $project;
 }
+$GLOBALS['page_locales'] = site_list_locales('projects', $rows);
 $projects_html = '';
 
 if (is_array($db_projects) && count($db_projects) > 0) {
@@ -37,7 +38,7 @@ if (is_array($db_projects) && count($db_projects) > 0) {
         }
 
         $projects_html .= '<li class="' . $p_item_class . ' ' . $layouts[$idx % 3] . '" data-category="category:' . htmlspecialchars($project['category_key'], ENT_QUOTES, 'UTF-8') . '">';
-        $projects_html .= '  <a href="/project/' . $project['id'] . '" class="' . $g_class . '">';
+        $projects_html .= '  <a href="/' . site_locale() . '/project/' . $project['id'] . '" class="' . $g_class . '">';
         $projects_html .= '    <div class="post-item-container" style="background-image: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.55)), url(' . htmlspecialchars($project['image'], ENT_QUOTES, 'UTF-8') . '); background-size: cover; background-position: center;">';
         $projects_html .= '      <span class="post-item-icon">';
         $projects_html .= '        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M7 17L17 7M7 7h10v10"/></svg>';

@@ -124,7 +124,6 @@ if (!function_exists('admin_save_site_settings')) {
             'url' => admin_settings_url('url', (tr('URL сайта')), true),
             'theme' => $theme,
             'charset' => $charset,
-            'language' => isset(site_languages()[admin_settings_value('language', 10)]) ? admin_settings_value('language', 10) : ($config['site_settings']['language'] ?? 'en'),
             'offline' => $offline,
             'contact_email' => $email,
             'contact_location' => admin_settings_value('contact_location', 180),

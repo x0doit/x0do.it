@@ -30,7 +30,12 @@ Place `lib.php` and `sync.php` outside the public document root. Create a writab
 
 ```bash
 php /opt/x0doit-updates/sync.php /var/www/updates.x0do.it/stable
+php /opt/x0doit-updates/sync.php /var/www/updates.x0do.it/preview
 ```
+
+The second job is optional and needs a separate writable directory named `preview`. Deploy matching versions of both publisher files. New RC manifests use `FROM--TO.preview.json` on GitHub, so older stable publishers ignore them. The preview job also processes stable releases. Both jobs publish `FROM.json` and `FROM--TO.zip` in their own directory and use the same verification key.
+
+For a staging copy on 0.2.0 only, set `feed` in `core/update/channel.json` to `https://updates.x0do.it/preview` without changing the public key. From 0.3.0-rc.1 the primary owner can switch channels under **Settings → Updates**. Returning to stable stops preview offers; it does not roll back an installed release.
 
 Use the actual paths on the host. The service reads release metadata from the official public repository, verifies the pinned public key, hashes, archive contents and allowed paths, writes the ZIP first and then the manifest atomically, and keeps existing ZIPs. A lock prevents overlapping runs. Missing or invalid assets never become a published manifest. The previously published version remains available on failures. Return 404 for versions without an update. Do not enable directory indexes, executable scripts or access to dotfiles. Serve JSON with a short or no cache and ZIPs as immutable files. Keep the service account separate from the main site.
 

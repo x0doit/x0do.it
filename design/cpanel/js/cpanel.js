@@ -121,7 +121,7 @@
     function settingsTabFromUrl(url) {
         const parsed = url instanceof URL ? url : new URL(String(url || window.location.href), window.location.origin);
         const parts = parsed.pathname.split('/').filter(Boolean);
-        if (parts[0] === 'cpanel' && parts[1] === 'settings' && ['site', 'owner', 'updates'].includes(parts[2])) {
+        if (parts[0] === 'cpanel' && parts[1] === 'settings' && ['site', 'owner', 'translations', 'updates'].includes(parts[2])) {
             return parts[2];
         }
 
@@ -1321,15 +1321,136 @@
             .catch(() => notify((window.tr("Не удалось связаться с сервером.")), 'error'));
     };
 
+    function translationDirty() {
+        return document.querySelector('[data-translations][data-dirty]');
+    }
+
+    function confirmTranslationLeave() {
+        const form = translationDirty();
+        return !form || (!form.inert && window.confirm(window.tr('Изменения не сохранены. Выйти без сохранения?')));
+    }
+
+    window.addEventListener('beforeunload', event => {
+        if (!translationDirty()) return;
+        event.preventDefault();
+        event.returnValue = true;
+    });
+
+    document.addEventListener('input', event => {
+        const input = event.target;
+        if (input.matches('[data-translation-search]')) {
+            const list = input.closest('.translation-items');
+            const term = input.value.trim().toLocaleLowerCase();
+            list.querySelectorAll('a').forEach(link => {
+                link.hidden = !link.textContent.toLocaleLowerCase().includes(term);
+            });
+            list.querySelector('[data-no-results]').hidden = !!list.querySelector('a:not([hidden])');
+        }
+        const form = input.closest('[data-translations]');
+        if (!form) return;
+        const fields = Array.from(form.querySelectorAll('textarea'));
+        const dirty = fields.some(item => item.value !== item.defaultValue) || !!form.querySelector('[data-review]:checked');
+        form.dataset.path = location.pathname + location.search;
+        form.toggleAttribute('data-dirty', dirty);
+        form.querySelector('[value="draft"]').disabled = !dirty;
+        form.querySelector('[value="publish"]').disabled = !dirty && !form.querySelector('[data-state="draft"]');
+    });
+
+    document.addEventListener('change', async event => {
+        const select = event.target;
+        if (select.matches('[data-translation-locale]')) {
+            if (!confirmTranslationLeave()) {
+                select.value = select.querySelector('[selected]').value;
+                return;
+            }
+            const query = new URLSearchParams({locale: select.value, group: select.dataset.group, entity: select.dataset.entity});
+            cpanelNavigate('/cpanel/settings/translations?' + query);
+        }
+        if (!select.matches('[data-update-channel]')) return;
+        const panel = document.querySelector('[data-cpanel-update]');
+        const previous = select.dataset.updateChannel;
+        if (panel.dataset.queued === 'true' || (select.value === 'preview' &&
+            !window.confirm(window.tr('Пре-релизы могут содержать ошибки. Включить тестовый канал?')))) {
+            select.value = previous;
+            return;
+        }
+        select.disabled = true;
+        panel.querySelector('[data-update-apply]').hidden = true;
+        try {
+            const result = await updateRequest(panel, 'channel', '', select.value);
+            if (result.status !== 'success') throw new Error();
+            await cpanelNavigate('/cpanel/settings/updates', false);
+        } catch {
+            select.value = previous;
+            notify(window.tr('Не удалось сохранить настройки.'), 'error');
+        } finally {
+            select.disabled = false;
+        }
+    });
+
+    async function saveTranslations(form, mode) {
+        if (form.inert) return;
+        const edits = {};
+        for (const field of form.querySelectorAll('textarea')) {
+            const dirty = field.value !== field.defaultValue || field.closest('[data-state]').querySelector('[data-review]:checked');
+            const draft = field.hasAttribute('data-draft');
+            const stale = field.closest('[data-state]').dataset.state === 'stale';
+            if (mode === 'discard' ? draft : dirty || (mode === 'publish' && draft && !stale)) {
+                edits[field.name] = field.value;
+            }
+        }
+        if (!Object.keys(edits).length) {
+            notify(window.tr('Оригинал изменён'), 'error');
+            return;
+        }
+        if (mode === 'discard' && !window.confirm(window.tr('Удалить черновик?'))) return;
+        if (mode === 'publish' && Object.values(edits).some(value => !value.trim()) &&
+            !window.confirm(window.tr('Удалить переводы очищенных полей?'))) return;
+        const {group, entity, locale, token, revision} = form.dataset;
+        form.inert = true;
+        try {
+            const response = await fetch('/cpanel/settings/translations', {
+                method: 'POST', redirect: 'error',
+                body: new URLSearchParams({group, entity, locale, token, revision, mode, edits: JSON.stringify(edits)})
+            });
+            const result = await response.json();
+            if (result.status !== 'success') {
+                notify(result.message, 'error');
+                return;
+            }
+            form.removeAttribute('data-dirty');
+            notify(result.message, 'success');
+            if (!form.isConnected) return;
+            const y = window.scrollY;
+            await cpanelNavigate(location.pathname + location.search, false);
+            window.scrollTo(0, y);
+        } catch {
+            notify(window.tr('Не удалось связаться с сервером.'), 'error');
+        } finally {
+            form.inert = false;
+        }
+    }
+
+    document.addEventListener('click', event => {
+        const discard = event.target.closest('[data-discard-draft]');
+        if (discard) saveTranslations(discard.form, 'discard');
+    });
+
+    document.addEventListener('submit', event => {
+        if (!event.target.matches('[data-translations]')) return;
+        event.preventDefault();
+        saveTranslations(event.target, event.submitter?.value || 'draft');
+    });
+
     const updatePolls = new WeakSet();
     const updateCheckInterval = 5 * 60 * 1000;
     let updateRefreshTimer = null;
     const updateChecks = new WeakMap();
 
-    async function updateRequest(panel, action, release = '') {
+    async function updateRequest(panel, action, release = '', channel = '') {
         const response = await fetch('/cpanel/settings/updates', {
             method: 'POST',
-            body: new URLSearchParams({ update_action: action, token: panel.dataset.token, release }),
+            body: new URLSearchParams({ update_action: action, token: panel.dataset.token, release, channel }),
             cache: 'no-store',
             redirect: 'error'
         });
@@ -1419,6 +1540,8 @@
         const installing = button === apply;
         if (check.disabled || (installing && (apply.hidden || apply.disabled))) return;
         if (!installing) updateChecks.set(panel, Date.now());
+        const channel = document.querySelector('[data-update-channel]');
+        if (channel) channel.disabled = true;
         check.disabled = apply.disabled = true;
         output.textContent = installing ? (window.tr("Запускаем обновление…")) : (window.tr("Проверяем обновления…"));
         try {
@@ -1451,6 +1574,7 @@
             }
             output.textContent = (window.tr("Не удалось связаться с сервером. Повторите попытку."));
         } finally {
+            if (channel) channel.disabled = false;
             if (!updatePolls.has(panel)) check.disabled = false;
             apply.disabled = false;
             if (!installing && panel.isConnected) updateChecks.set(panel, Date.now());
@@ -1562,11 +1686,15 @@
         }
 
         event.preventDefault();
-        cpanelNavigate(url.pathname + url.search);
+        if (confirmTranslationLeave()) cpanelNavigate(url.pathname + url.search);
     });
 
     window.addEventListener('popstate', () => {
         if (window.location.pathname.startsWith('/cpanel')) {
+            if (!confirmTranslationLeave()) {
+                history.pushState(null, '', translationDirty().dataset.path);
+                return;
+            }
             cpanelNavigate(window.location.pathname + window.location.search, false);
         }
     });

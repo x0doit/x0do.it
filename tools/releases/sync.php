@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/lib.php';
 
-function synchronize(array $releases, string $directory, ?callable $download = null, string $publicKey = RELEASE_KEY): int {
+function synchronize(array $releases, string $directory, ?callable $download = null, string $publicKey = RELEASE_KEY, bool $preview = false): int {
     $download ??= 'asset_download';
     $versions = array_keys($releases);
     usort($versions, static fn ($a, $b) => version_compare($b, $a));
@@ -13,14 +13,18 @@ function synchronize(array $releases, string $directory, ?callable $download = n
         $release = $releases[$to];
         $assets = release_assets($release);
         foreach ($assets as $name => $asset) {
-            if (!str_ends_with($name, '--' . $to . '.json')) continue;
-            $from = substr($name, 0, -strlen('--' . $to . '.json'));
-            if (!version_ok($from) || !isset($releases[$from]) || !compatible_channel($from, $to)) release_fail('Unexpected transition: ' . $name);
+            $suffix = '--' . $to . '.json';
+            if ($preview && str_contains($to, '-rc.') && str_ends_with($name, '--' . $to . '.preview.json')) {
+                $suffix = '--' . $to . '.preview.json';
+            }
+            if (!str_ends_with($name, $suffix)) continue;
+            $from = substr($name, 0, -strlen($suffix));
+            if (!version_ok($from) || !isset($releases[$from]) || !compatible_channel($from, $to, $preview)) release_fail('Unexpected transition: ' . $name);
             if (isset($selected[$from])) continue;
             $zipName = $from . '--' . $to . '.zip';
             if (!isset($assets[$zipName])) release_fail('Missing signed archive: ' . $zipName);
             $manifest = $download($release, $asset, 524288);
-            $payload = verify_manifest($manifest, $from, $to, $publicKey);
+            $payload = verify_manifest($manifest, $from, $to, $publicKey, $preview);
             $zipPath = $directory . '/' . $zipName;
             $manifestPath = $directory . '/' . $from . '.json';
             if (is_link($manifestPath) || is_link($zipPath)) release_fail('Linked publication destination');
@@ -28,7 +32,7 @@ function synchronize(array $releases, string $directory, ?callable $download = n
                 $oldBytes = file_get_contents($manifestPath);
                 $oldEnvelope = json_decode($oldBytes, true, 16, JSON_THROW_ON_ERROR);
                 $oldPayload = json_decode(base64_decode($oldEnvelope['payload'], true), true, 16, JSON_THROW_ON_ERROR);
-                $previous = verify_manifest($oldBytes, $from, $oldPayload['version'], $publicKey);
+                $previous = verify_manifest($oldBytes, $from, $oldPayload['version'], $publicKey, $preview);
                 if (version_compare($previous['version'], $to, '>')) {
                     $selected[$from] = true;
                     continue;
@@ -72,13 +76,13 @@ function synchronize(array $releases, string $directory, ?callable $download = n
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) return;
 
 try {
-    if ($argc !== 2 || !is_dir($argv[1]) || is_link($argv[1])) release_fail('Usage: sync.php <existing stable publication directory>');
+    if ($argc !== 2 || !is_dir($argv[1]) || is_link($argv[1])) release_fail('Usage: sync.php <existing stable or preview directory>');
     $dir = realpath($argv[1]);
-    if (!$dir || basename($dir) !== 'stable' || !is_writable($dir)) release_fail('Publication directory must be writable and named stable');
+    if (!$dir || !in_array(basename($dir), ['stable', 'preview'], true) || !is_writable($dir)) release_fail('Publication directory must be writable and named stable or preview');
     $lock = fopen($dir . '/.sync.lock', 'c');
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) release_fail('Synchronization is already running');
     try {
-        $count = synchronize(github_releases(), $dir);
+        $count = synchronize(github_releases(), $dir, preview: basename($dir) === 'preview');
         echo 'Synchronization complete; new manifests: ' . $count . PHP_EOL;
     } finally { fclose($lock); }
 } catch (Throwable $error) {

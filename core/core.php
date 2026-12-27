@@ -71,7 +71,7 @@ if ($route !== '') {
             : 'dashboard';
 
         if (isset($route_parts[2])) {
-            if ($_GET['section'] === 'settings' && in_array($route_parts[2], ['site', 'owner', 'updates'], true)) {
+            if ($_GET['section'] === 'settings' && in_array($route_parts[2], ['site', 'owner', 'translations', 'updates'], true)) {
                 $_GET['tab'] = $route_parts[2];
             } elseif (is_numeric($route_parts[2])) {
                 $_GET['id'] = intval($route_parts[2]);

@@ -17,10 +17,8 @@ function site_content_catalog(string $locale): array {
     return $catalogs[$locale];
 }
 
-// Keep the source snapshot with each translation. Older string entries use
-// the corresponding English snapshot. Browser forms can change LF to CRLF.
-function site_content_overrides(string $section, array $row): array {
-    static $fields = [
+function site_translation_fields(): array {
+    return [
         'settings' => ['title', 'descr', 'keywords', 'contact_location', 'contact_slogan_title',
             'contact_slogan_text', 'footer_title', 'footer_made_before', 'footer_made_after', 'footer_copyright_text'],
         'owner' => ['hero_greeting', 'hero_intro_prefix', 'hero_intro_suffix', 'hero_role_line_1',
@@ -32,52 +30,86 @@ function site_content_overrides(string $section, array $row): array {
         'projects' => ['title', 'descr', 'full_descr', 'category'],
         'posts' => ['title', 'text', 'category'],
     ];
-    $locale = site_locale();
-    $entries = site_content_catalog($locale)[$section] ?? [];
-    $id = null;
-    if ($section !== 'owner' && $section !== 'settings') {
-        $id = $row['id'] ?? null;
-        if (!$id) return [];
-        $entries = $entries[$id] ?? [];
-    }
-    if (!is_array($entries) || !$entries) return [];
+}
 
+// Published fields are read once per section and language, never per card.
+// Drafts are only queried by the owner's editor.
+function site_public_translations(string $locale, string $section, ?int $onlyId = null): array {
+    global $db;
+    static $cache = [];
+    if (!defined('DBPREFIX') || !isset($db)) return [];
+    $scope = $onlyId ?? 'all';
+    if (!isset($cache[$locale][$section][$scope])) {
+        $cache[$locale][$section][$scope] = [];
+        $filter = $onlyId === null ? '' : " AND entity_id = $onlyId";
+        $rows = $db->super_query("SELECT entity_id, field_key, source_hash, published
+            FROM `" . DBPREFIX . "_translations` WHERE locale = '{$db->safesql($locale)}'
+            AND section = '{$db->safesql($section)}' AND published IS NOT NULL" . $filter, true);
+        foreach ($rows as $row) {
+            $cache[$locale][$section][$scope][(int)$row['entity_id']][$row['field_key']] = $row;
+        }
+    }
+    return $cache[$locale][$section][$scope];
+}
+
+function site_source_hash(string $text): string {
+    return hash('sha256', str_replace("\r\n", "\n", $text));
+}
+
+// Legacy dictionaries may use the English dictionary as a source snapshot.
+function site_file_translation(string $locale, string $section, int $id, string $field, string $current): ?string {
+    $catalog = site_content_catalog($locale);
+    if ($section === 'gallery') {
+        $caption = $catalog['gallery'][$id][$current] ?? '';
+        return is_string($caption) && trim($caption) !== '' ? trim($caption) : null;
+    }
+    if ($field === 'category') {
+        $label = $catalog['categories'][$section][$current] ?? '';
+        if (is_string($label) && trim($label) !== '') return $label;
+    }
+    $entries = $catalog[$section] ?? [];
+    $entry = $id ? ($entries[$id][$field] ?? null) : ($entries[$field] ?? null);
+    if (is_string($entry) && $locale !== 'en') {
+        $reference = site_content_catalog('en')[$section] ?? [];
+        $source = $id ? ($reference[$id][$field] ?? null) : ($reference[$field] ?? null);
+        $text = $entry;
+    } elseif (is_array($entry)) {
+        $source = $entry['source'] ?? null;
+        $text = $entry['translation'] ?? null;
+    } else {
+        return null;
+    }
+    return is_string($source) && is_string($text) && trim($text) !== '' &&
+        site_source_hash($source) === site_source_hash($current) ? $text : null;
+}
+
+function site_translation(string $section, int $id, string $field, string $source, bool $single = false): ?string {
+    $locale = site_locale();
+    $record = site_public_translations($locale, $section, $single ? $id : null)[$id][$field] ?? null;
+    if ($record !== null) {
+        return $record['source_hash'] === site_source_hash($source) ? $record['published'] : null;
+    }
+    return site_file_translation($locale, $section, $id, $field, $source);
+}
+
+function site_content_overrides(string $section, array $row, bool $single = false): array {
+    $id = in_array($section, ['owner', 'settings'], true) ? 0 : (int)($row['id'] ?? 0);
     $overrides = [];
-    foreach ($fields[$section] ?? [] as $field) {
+    foreach (site_translation_fields()[$section] ?? [] as $field) {
         $current = $row[$field] ?? null;
-        $entry = $entries[$field] ?? null;
-        if (!is_string($current) || $current === '' || $entry === null) continue;
-        if (is_string($entry) && $locale !== 'en') {
-            $reference = site_content_catalog('en')[$section] ?? [];
-            $source = $id === null ? ($reference[$field] ?? null) : ($reference[$id][$field] ?? null);
-            $text = $entry;
-        } elseif (is_array($entry)) {
-            $source = $entry['source'] ?? null;
-            $text = $entry['translation'] ?? null;
-        } else {
-            continue;
-        }
-        if (is_string($source) && is_string($text) && trim($text) !== '' &&
-            str_replace("\r\n", "\n", $current) === str_replace("\r\n", "\n", $source)) {
-            $overrides[$field] = $text;
-        }
+        if (!is_string($current) || $current === '') continue;
+        $text = site_translation($section, $id, $field, $current, $single);
+        if ($text !== null) $overrides[$field] = $text;
     }
     return $overrides;
 }
 
-function site_content_row(string $section, array $row): array {
-    $view = site_content_overrides($section, $row) + $row;
-    $category = (string)($row['category'] ?? '');
-    $label = site_content_catalog(site_locale())['categories'][$section][$category] ?? null;
-    if (is_string($label) && trim($label) !== '') {
-        $view['category'] = $label;
-    }
-    return $view;
+function site_content_row(string $section, array $row, bool $single = false): array {
+    return site_content_overrides($section, $row, $single) + $row;
 }
 
 function site_gallery_caption(int $project, string $image): string {
-    $caption = site_content_catalog(site_locale())['gallery'][$project][$image] ?? '';
-    return is_string($caption) ? trim($caption) : '';
+    return site_translation('gallery', $project, site_source_hash($image), $image, true) ?? '';
 }
 
 function site_content_query(): string {

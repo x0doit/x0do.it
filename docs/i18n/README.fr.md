@@ -48,6 +48,8 @@ Prérequis : PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache avec 
 
 Le propriétaire peut installer les paquets signés dans les paramètres. cURL, Sodium, ZIP, Tokenizer et des droits en écriture sont requis. Ni PHP CLI ni cron ne sont nécessaires. La version 0.2.0 prend en charge les migrations réversibles sans modifier la base actuelle. Node.js se met à jour séparément.
 
+**[0.3.0-rc.1](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.1)** · Le propriétaire peut enregistrer des brouillons, publier les traductions champ par champ et les réviser lorsque le texte source change. Testez les préversions sur une copie isolée du site. Le canal stable ne les propose pas.
+
 ## Contributions et licence
 
 La licence permet d'installer et de personnaliser votre propre site, y compris un portfolio professionnel. La revente et la redistribution indépendante du moteur nécessitent une autorisation écrite. Toute modification achevée du moteur, même assistée par IA, doit faire l'objet d'une PR dans les 14 jours ou avant le déploiement de la version modifiée, selon la première échéance. Ne transmettez pas de secrets, de configuration privée ni de données utilisateur ; signalez les vulnérabilités en privé à l'auteur. L'acceptation de la PR n'est pas nécessaire.

@@ -48,6 +48,8 @@ Voraussetzungen: PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache m
 
 Der Inhaber kann signierte Updates in den Einstellungen installieren. Erforderlich sind cURL, Sodium, ZIP, Tokenizer und Schreibrechte, aber weder PHP CLI noch cron. Version 0.2.0 unterstützt rückgängig machbare Migrationen, ohne die bestehende Datenbank zu ändern. Node.js wird separat aktualisiert.
 
+**[0.3.0-rc.1](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.1)** · Der Eigentümer kann Entwürfe speichern, Übersetzungen für einzelne Felder veröffentlichen und sie bei Änderungen am Original prüfen. Testen Sie Vorabversionen auf einer isolierten Kopie. Der stabile Kanal bietet sie nicht an.
+
 ## Beiträge und Lizenz
 
 Die Lizenz erlaubt die Installation und Anpassung der eigenen Website, auch eines beruflichen Portfolios. Weiterverkauf und eigenständige Weitergabe der Engine benötigen schriftliche Zustimmung. Jede abgeschlossene Engine-Änderung, auch KI-gestützte, muss innerhalb von 14 Tagen oder vor der Bereitstellung der geänderten Version als PR eingereicht werden, je nachdem, was zuerst eintritt. Keine Geheimnisse, privaten Konfigurationen oder Benutzerdaten einreichen; Sicherheitslücken privat melden. Eine Annahme des PR ist nicht erforderlich.

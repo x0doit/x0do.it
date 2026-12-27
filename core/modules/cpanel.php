@@ -11,6 +11,15 @@ if (!$_LOGIN || intval($_USER['groups']) !== 7) {
 }
 
 $is_root_user = intval($_USER['user_id']) === 1;
+$is_translation_tab = ($_GET['section'] ?? '') === 'settings' && ($_GET['tab'] ?? '') === 'translations';
+if ($is_translation_tab) {
+    if (!$is_root_user) {
+        http_response_code(403);
+        exit;
+    }
+    require_once ROOT_DIR . '/core/cpanel/translations.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') translation_save($db);
+}
 $is_update_tab = ($_GET['section'] ?? '') === 'settings' && ($_GET['tab'] ?? '') === 'updates';
 if ($is_update_tab) {
     if (!$is_root_user) {
@@ -18,7 +27,9 @@ if ($is_update_tab) {
         exit;
     }
     require_once ROOT_DIR . '/core/update/panel.php';
+    require_once ROOT_DIR . '/core/cpanel/channel.php';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (($_POST['update_action'] ?? '') === 'channel') cpanel_change_channel();
         require_once ROOT_DIR . '/core/cpanel/update_preflight.php';
         cpanel_update_request_preflight();
         update_panel_post();
@@ -47,6 +58,9 @@ if ($section === 'settings') {
     if ($settings_tab === 'updates') {
         $section_title = (tr('Обновления'));
         $section_note = (tr('Обновления движка с сохранением настроек, записей и медиа.'));
+    } elseif ($settings_tab === 'translations') {
+        $section_title = tr('Переводы');
+        $section_note = tr('Тексты сайта, проекты и публикации на разных языках.');
     } elseif ($settings_tab === 'owner') {
         $section_title = (tr('О владельце'));
         $section_note = (tr('Публичный профиль, первый экран, статистика, навыки, услуги и соцсети владельца.'));
@@ -57,12 +71,16 @@ if ($section === 'settings') {
 }
 $_TITLE = $section_title . ' | ' . site_name() . ' Control';
 
-$cpanel_data = $is_update_tab ? ['posts_json' => '[]', 'projects_json' => '[]'] : cpanel_load_data($db, [
+$cpanel_data = ($is_update_tab || $is_translation_tab) ? ['posts_json' => [], 'projects_json' => []] : cpanel_load_data($db, [
     'section' => $section,
     'page' => $_GET['page'] ?? 1,
     'tab' => $_GET['tab'] ?? 'site',
 ]);
-$content = $is_update_tab ? update_panel_screen() : cpanel_render_section($section, $cpanel_data, intval($_USER['user_id']));
+$content = match (true) {
+    $is_update_tab => update_panel_screen() . cpanel_channel_screen(),
+    $is_translation_tab => translation_screen($db),
+    default => cpanel_render_section($section, $cpanel_data, intval($_USER['user_id'])),
+};
 
 $is_xhr = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest';
 $accept_header = strtolower($_SERVER['HTTP_ACCEPT'] ?? '');
@@ -111,6 +129,7 @@ if ($is_root_user) {
         . '<div class="cpanel-nav-sub">'
         . '<a href="' . cpanel_settings_tab_path('site') . '" class="' . ($settings_open && $settings_tab === 'site' ? 'active' : '') . ('" data-cpanel-nav-section="settings" data-cpanel-nav-tab="site"><i class="fas fa-globe"></i><span>' . tr_html('Сайт') . '</span></a>')
         . '<a href="' . cpanel_settings_tab_path('owner') . '" class="' . ($settings_open && $settings_tab === 'owner' ? 'active' : '') . ('" data-cpanel-nav-section="settings" data-cpanel-nav-tab="owner"><i class="fas fa-user-gear"></i><span>' . tr_html('О владельце') . '</span></a>')
+        . '<a href="' . cpanel_settings_tab_path('translations') . '" class="' . ($settings_open && $settings_tab === 'translations' ? 'active' : '') . '" data-cpanel-nav-section="settings" data-cpanel-nav-tab="translations"><i class="fas fa-language"></i><span>' . tr_html('Переводы') . '</span></a>'
         . '<a href="' . cpanel_settings_tab_path('updates') . '" class="' . ($settings_open && $settings_tab === 'updates' ? 'active' : '') . ('" data-cpanel-nav-section="settings" data-cpanel-nav-tab="updates"><i class="fas fa-arrows-rotate"></i><span>' . tr_html('Обновления') . '</span></a>')
         . '</div></div>';
 }

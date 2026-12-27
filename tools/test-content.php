@@ -45,6 +45,21 @@ $project['descr'] = 'Edited';
 $view = site_content_row('projects', $project);
 check($view['descr'] === 'Edited' && $view['title'] === 'Карты', 'Only stale field falls back');
 check(!site_content_matches('маршрут', $project, $view), 'Stale translations cannot match search');
+define('DBPREFIX', 'fixture');
+$db = new class {
+    public int $queries = 0;
+    public function safesql($value) { return $value; }
+    public function super_query($query, $multiple) {
+        check(str_contains($query, 'published IS NOT NULL') && !str_contains($query, 'draft'), 'Public query reads drafts');
+        ++$this->queries;
+        return [['entity_id' => 5, 'field_key' => 'title', 'published' => 'Атлас', 'source_hash' => site_source_hash('Maps')]];
+    }
+};
+check(site_content_row('projects', $project)['title'] === 'Атлас', 'Published title must override file');
+check(site_content_row('projects', $project)['category'] === 'Сервисы' && $db->queries === 1, 'Per-section cache and file fallback');
+$project['title'] = 'New name';
+check(site_content_row('projects', $project, single: true)['title'] === 'New name', 'Changed source returned stale publication');
+check(site_source_hash("A\r\nB") === site_source_hash("A\nB"), 'Line endings changed the digest');
 echo "Content translation tests passed.\n";
 
 require __DIR__ . '/../core/admin/actions/uploads.php';

@@ -204,7 +204,9 @@ if ($app === 'post') {
         exit;
     }
 
-    $post = site_content_row('posts', $post);
+    $post = site_content_row('posts', $post, single: true);
+    $summary = trim(preg_replace('/\s+/u', ' ', $post['text'] ?? '') ?? '');
+    if ($summary !== '') $config['descr'] = mb_strimwidth($summary, 0, 180, '…', 'UTF-8');
     $_TITLE = $post['title'] . (' ' . tr('| Блог') . ' ') . site_name();
 
     // Форматирование технологий (тегов) в бейджи

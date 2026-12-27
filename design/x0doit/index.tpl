@@ -11,13 +11,11 @@
     <link rel="shortcut icon" href="{favicon-url}">
     {head-assets}
     
-    <!-- Подключение FontAwesome для иконок -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="/design/i18n/fontawesome.min.css?v=6.5.2">
+    <link rel="stylesheet" href="/design/i18n/fonts.css?v=1">
 
     <!-- Подключение стилей портфолио -->
     <link rel="stylesheet" href="{theme}/css/portfolio.css?v={portfolio-css-version}">
-    <!-- Шрифты Google Fonts для премиального гротеск-стиля -->
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{theme}/css/layout.css?v={layout-css-version}">
     <link rel="stylesheet" href="{theme}/css/post.css?v={post-css-version}">
     <link rel="stylesheet" href="{theme}/css/project.css?v={project-css-version}">

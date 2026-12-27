@@ -1491,6 +1491,7 @@
         const preview = form.querySelector('[data-preview]');
         const output = form.querySelector('output');
         let pending = null, timer, conflict = false, busy = false;
+        let unconfirmed = null, attempt = 0;
         function status(message, error = false) {
             output.textContent = message;
             output.classList.toggle('is-error', error);
@@ -1513,6 +1514,7 @@
             clearTimeout(timer);
             observer.disconnect();
             narrow.removeEventListener('change', fitList);
+            window.removeEventListener('online', reconnect);
         };
         function sync() {
             let selected = 0, eligible = 0, drafts = 0;
@@ -1526,7 +1528,7 @@
                     if (field.hasAttribute('data-draft')) drafts++;
                 }
             }
-            const dirty = fields.some(changed);
+            const dirty = !!unconfirmed || fields.some(changed);
             form.toggleAttribute('data-dirty', dirty || !!pending || busy);
             all.checked = eligible > 0 && selected === eligible;
             all.indeterminate = selected > 0 && selected < eligible;
@@ -1539,34 +1541,73 @@
         }
         async function request(mode, edits = {}, surface = '') {
             const {group, entity, locale, token, revision} = form.dataset;
-            const response = await fetch('/cpanel/settings/translations', {
-                method: 'POST', redirect: 'error',
-                body: new URLSearchParams({group, entity, locale, token, revision, mode, surface, edits: JSON.stringify(edits)})
-            });
-            const result = await response.json();
-            if (response.status === 409) conflict = true;
-            if (!response.ok || result.status !== 'success') throw new Error(result.message || window.tr('Не удалось сохранить настройки.'));
+            const controller = new AbortController();
+            const deadline = setTimeout(() => controller.abort(), 20000);
+            let response, result;
+            try {
+                response = await fetch('/cpanel/settings/translations', {
+                    method: 'POST', redirect: 'error', signal: controller.signal,
+                    body: new URLSearchParams({group, entity, locale, token, revision, mode, surface, edits: JSON.stringify(edits)})
+                });
+                if (response.status === 409) conflict = true;
+                result = await response.json();
+            } catch {
+                const error = new Error(window.tr('Проверьте подключение. Сохранение не подтверждено.'));
+                error.retryable = !response || response.ok || [408, 502, 503, 504].includes(response.status);
+                throw error;
+            } finally {
+                clearTimeout(deadline);
+            }
+            if (!response.ok || result.status !== 'success' || (mode === 'draft' && !result.revision)) {
+                const error = new Error(result.message || window.tr('Не удалось сохранить настройки.'));
+                error.retryable = [408, 502, 503, 504].includes(response.status);
+                throw error;
+            }
             return result;
         }
         function fail(error) {
-            status(error instanceof TypeError || error instanceof SyntaxError
-                ? window.tr('Проверьте подключение. Сохранение не подтверждено.') : error.message, true);
+            status(error.message, true);
         }
         function schedule() {
             clearTimeout(timer);
-            if (!conflict && !busy && fields.some(changed)) timer = setTimeout(autosave, 1500);
+            if (!conflict && !busy && !pending && !unconfirmed && fields.some(changed)) {
+                timer = setTimeout(autosave, 1500);
+            }
         }
+        const delays = [2000, 5000, 15000];
+        function scheduleRetry() {
+            if (!form.isConnected || conflict) return;
+            if (!navigator.onLine) {
+                status(window.tr('Нет сети. Сохраним при подключении.'), true);
+            } else if (attempt < delays.length) {
+                status(window.tr('Сохранение не подтверждено. Повторяем…'), true);
+                timer = setTimeout(autosave, delays[attempt++]);
+            } else {
+                status(window.tr('Не удалось сохранить. Повторите вручную.'), true);
+            }
+        }
+        function reconnect() {
+            if (!form.isConnected || conflict || busy || pending) return;
+            if (unconfirmed || fields.some(changed)) {
+                attempt = 0;
+                autosave();
+            }
+        }
+        window.addEventListener('online', reconnect);
         async function autosave() {
             clearTimeout(timer);
             if (pending) return pending;
             if (!form.isConnected || conflict) return false;
-            const edited = fields.filter(changed);
-            if (!edited.length) return true;
-            const values = new Map(edited.map(f => [f, f.value]));
+            // Retry the original snapshot first, even if the user kept typing or reverted it.
+            const values = unconfirmed ?? new Map(fields.filter(changed).map(f => [f, f.value]));
+            if (!values.size) return true;
             status(window.tr('Сохраняем…'));
-            // Acknowledge only the submitted snapshot. Typing during the request stays dirty.
-            pending = request('draft', Object.fromEntries(edited.map(f => [f.name, values.get(f)])))
+            let saved = false;
+            pending = request('draft', Object.fromEntries([...values].map(([field, value]) => [field.name, value])))
                 .then(result => {
+                    saved = true;
+                    attempt = 0;
+                    unconfirmed = null;
                     form.dataset.revision = result.revision;
                     for (const [field, value] of values) {
                         field.defaultValue = value;
@@ -1586,18 +1627,31 @@
                     }
                     status(fields.some(changed) ? window.tr('Сохраняем…') : window.tr('Сохранено') + ' ' +
                         new Date().toLocaleTimeString(document.documentElement.lang, {hour:'2-digit', minute:'2-digit'}));
-                    schedule();
                     return true;
-                }).catch(error => { fail(error); return false; })
-                .finally(() => { pending = null; sync(); });
+                }).catch(error => {
+                    if (error.retryable) {
+                        unconfirmed = values;
+                        scheduleRetry();
+                    } else {
+                        unconfirmed = null;
+                        fail(error);
+                    }
+                    return false;
+                }).finally(() => {
+                    pending = null;
+                    sync();
+                    if (saved && form.isConnected) schedule();
+                });
             sync();
             return pending;
         }
         form.addEventListener('input', event => {
             if (event.target.matches('textarea')) resize(event.target);
             if (event.target.matches('textarea, [data-review]')) {
-                if (!conflict && !pending) status('');
-                schedule();
+                if (!conflict && !pending && !unconfirmed) {
+                    status(fields.some(changed) ? window.tr('Не сохранено') : '');
+                    schedule();
+                }
             } else if (event.target === all) {
                 for (const field of fields) if (!checkbox(field).disabled) checkbox(field).checked = all.checked;
             }
@@ -1605,6 +1659,7 @@
         });
         async function flush() {
             if (pending && !await pending) return false;
+            if (unconfirmed && !await autosave()) return false;
             return autosave();
         }
         form.flushStudio = flush;
@@ -1644,7 +1699,10 @@
         form.addEventListener('submit', event => {
             event.preventDefault();
             if (event.submitter === publish) action('publish');
-            else autosave();
+            else {
+                attempt = 0;
+                flush();
+            }
         });
     }
 

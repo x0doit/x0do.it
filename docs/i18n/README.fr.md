@@ -48,7 +48,7 @@ Prérequis : PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache avec 
 
 Le propriétaire peut installer les paquets signés dans les paramètres. cURL, Sodium, ZIP, Tokenizer et des droits en écriture sont requis. Ni PHP CLI ni cron ne sont nécessaires. La version 0.2.0 prend en charge les migrations réversibles sans modifier la base actuelle. Node.js se met à jour séparément.
 
-**[0.3.0-rc.3](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.3)** · Translation Studio enregistre les brouillons automatiquement et propose la publication par champ et un aperçu privé. Testez les préversions sur une copie isolée.
+**[0.3.0-rc.4](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.4)** · Translation Studio réessaie d’enregistrer les brouillons après une coupure. L’aperçu utilise les mêmes polices et icônes locales que le site. Testez cette version sur une copie isolée.
 
 ## Contributions et licence
 

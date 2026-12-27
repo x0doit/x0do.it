@@ -9,8 +9,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <link rel="shortcut icon" href="{favicon-url}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design/i18n/fontawesome.min.css?v=6.5.2">
+    <link rel="stylesheet" href="/design/i18n/fonts.css?v=1">
     <link rel="stylesheet" href="{cpanel-theme}/css/cpanel.css?v={cpanel-css-version}">
 </head>
 <body>

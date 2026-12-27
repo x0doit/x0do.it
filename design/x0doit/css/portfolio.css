@@ -3,27 +3,9 @@
 @font-face {
     font-family: 'Unbounded Numeric';
     font-style: normal;
-    font-weight: 500;
+    font-weight: 500 800;
     font-display: swap;
-    src: url('https://fonts.gstatic.com/l/font?kit=Yq6F-LOTXCb04q32xlpat-6uR42XTqtG6xjx04jfjsa7bXQRWYEfuTA&skey=85bdc4c30fbe73fc&v=v12') format('woff2');
-    unicode-range: U+0030-0039;
-}
-
-@font-face {
-    font-family: 'Unbounded Numeric';
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src: url('https://fonts.gstatic.com/l/font?kit=Yq6F-LOTXCb04q32xlpat-6uR42XTqtG6xjx04jfjsa7bXQRWYEfuTA&skey=85bdc4c30fbe73fc&v=v12') format('woff2');
-    unicode-range: U+0030-0039;
-}
-
-@font-face {
-    font-family: 'Unbounded Numeric';
-    font-style: normal;
-    font-weight: 800;
-    font-display: swap;
-    src: url('https://fonts.gstatic.com/l/font?kit=Yq6F-LOTXCb04q32xlpat-6uR42XTqtG6xjx04jfjsa7bXQRWYEfuTA&skey=85bdc4c30fbe73fc&v=v12') format('woff2');
+    src: url('../../i18n/unbounded-numeric-400.woff2') format('woff2');
     unicode-range: U+0030-0039;
 }
 
@@ -32,7 +14,7 @@
     font-style: normal;
     font-weight: 800;
     font-display: swap;
-    src: url('https://fonts.gstatic.com/l/font?kit=Yq6F-LOTXCb04q32xlpat-6uR42XTqtG6__204jfjsa7bXQRWYEfuTA&skey=85bdc4c30fbe73fc&v=v12') format('woff2');
+    src: url('../../i18n/unbounded-numeric-700.woff2') format('woff2');
     unicode-range: U+0030-0039;
 }
 

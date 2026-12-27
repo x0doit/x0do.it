@@ -111,13 +111,25 @@ function translation_save($db): never {
         translation_preview($db, $locale, $section, $id, $fields);
     }
 
+    $documentKey = "$locale:$section:$id";
+    $submitted = $_POST['revision'] ?? null;
+    $editsJson = $_POST['edits'] ?? null;
+    if (!is_string($submitted) || !is_string($editsJson)) translation_reply(422, 'Нет изменений.');
+    $receipt = $mode === 'draft' ? hash('sha256', $submitted . ':' . $editsJson) : null;
     $db->query('START TRANSACTION');
     try {
         [$fields, $revision] = translation_document($db, $locale, $section, $id, true);
-        if (!$fields || $revision !== ($_POST['revision'] ?? null)) {
+        // The previous POST may have committed before its response was lost.
+        // Acknowledge an exact replay only while that write is still current.
+        if ($fields && $receipt && $revision !== $submitted &&
+            ($_SESSION['studio_receipts'][$documentKey] ?? null) === [$receipt, $revision]) {
+            $db->query('ROLLBACK');
+            translation_reply(200, 'Черновик сохранён.', ['revision' => $revision]);
+        }
+        if (!$fields || $revision !== $submitted) {
             throw new DomainException('Оригинал или перевод изменился. Обновите страницу.');
         }
-        $edits = json_decode((string)($_POST['edits'] ?? ''), true);
+        $edits = json_decode($editsJson, true);
         if (!is_array($edits) || !$edits) throw new InvalidArgumentException('Нет изменений.');
         $table = DBPREFIX . '_translations';
         foreach ($edits as $key => $value) {
@@ -161,9 +173,12 @@ function translation_save($db): never {
         translation_reply(500, 'Не удалось сохранить настройки.');
     }
     $recent = $_SESSION['studio_recent'] ?? [];
-    $key = "$locale:$section:$id";
-    unset($recent[$key]);
-    $_SESSION['studio_recent'] = array_slice([$key => true] + $recent, 0, 12, true);
+    unset($recent[$documentKey], $_SESSION['studio_receipts'][$documentKey]);
+    if ($receipt) {
+        $receipts = [$documentKey => [$receipt, $revision]] + ($_SESSION['studio_receipts'] ?? []);
+        $_SESSION['studio_receipts'] = array_slice($receipts, 0, 12, true);
+    }
+    $_SESSION['studio_recent'] = array_slice([$documentKey => true] + $recent, 0, 12, true);
     translation_reply(200, match ($mode) {
         'draft' => 'Черновик сохранён.', 'publish' => 'Перевод опубликован.', 'discard' => 'Черновик удалён.',
     }, ['revision' => $revision]);

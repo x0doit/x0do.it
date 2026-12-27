@@ -21,9 +21,9 @@ function release_version(array $release): string {
     return substr($tag, 1);
 }
 
-function compatible_channel(string $from, string $to): bool {
+function compatible_channel(string $from, string $to, bool $preview = false): bool {
     return version_compare($to, $from, '>') &&
-        (!str_contains($to, '-rc.') || str_contains($from, '-rc.'));
+        ($preview || !str_contains($to, '-rc.') || str_contains($from, '-rc.'));
 }
 
 function release_http(string $url, int $limit, bool $api = false): string {
@@ -120,7 +120,7 @@ function managed_path(string $path): bool {
         && !preg_match('#^design/.*\.php$#i', $path);
 }
 
-function verify_manifest(string $envelope, string $from, string $to, string $key = RELEASE_KEY): array {
+function verify_manifest(string $envelope, string $from, string $to, string $key = RELEASE_KEY, bool $preview = false): array {
     $signed = json_decode($envelope, true, 16, JSON_THROW_ON_ERROR);
     $payload = base64_decode($signed['payload'] ?? '', true);
     $signature = base64_decode($signed['signature'] ?? '', true);
@@ -129,7 +129,7 @@ function verify_manifest(string $envelope, string $from, string $to, string $key
         strlen($public) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES ||
         !sodium_crypto_sign_verify_detached($signature, $payload, $public)) release_fail('Invalid update signature');
     $release = json_decode($payload, true, 16, JSON_THROW_ON_ERROR);
-    if (!version_ok($from) || !version_ok($to) || !compatible_channel($from, $to) ||
+    if (!version_ok($from) || !version_ok($to) || !compatible_channel($from, $to, $preview) ||
         ($release['format'] ?? null) !== 1 || ($release['from'] ?? null) !== $from || ($release['version'] ?? null) !== $to ||
         ($release['schema'] ?? null) !== 1 || !is_int($release['size'] ?? null) || $release['size'] < 1 || $release['size'] > RELEASE_MAX_ZIP ||
         !is_string($release['sha256'] ?? null) || !preg_match('/^[a-f0-9]{64}$/D', $release['sha256']) ||

@@ -1,1 +1,1 @@
-[]
+[{"version":2,"tables":{"translations":{"columns":{"locale":"VARCHAR(8)","section":"VARCHAR(16)","entity_id":"INT UNSIGNED","field_key":"VARCHAR(80)","source_hash":"VARCHAR(64) NULL","published":"MEDIUMTEXT NULL","draft_hash":"VARCHAR(64) NULL","draft":"MEDIUMTEXT NULL"},"primary":["locale","section","entity_id","field_key"]}}}]

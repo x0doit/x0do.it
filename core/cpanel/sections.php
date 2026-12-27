@@ -47,7 +47,7 @@ if (!function_exists('cpanel_section_path')) {
 if (!function_exists('cpanel_settings_tab')) {
     function cpanel_settings_tab($tab) {
         $tab = trim((string)$tab);
-        return in_array($tab, ['site', 'owner', 'updates'], true) ? $tab : 'site';
+        return in_array($tab, ['site', 'owner', 'translations', 'updates'], true) ? $tab : 'site';
     }
 }
 

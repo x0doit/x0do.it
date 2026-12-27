@@ -92,7 +92,9 @@ function publish_transition(array $release, string $from, string $to, array $old
     $assets = release_assets($release);
     $name = $from . '--' . $to;
     $zipName = $name . '.zip';
-    $manifestName = $name . '.json';
+    // Legacy stable publishers only recognize --VERSION.json.
+    $preview = str_contains($to, '-rc.');
+    $manifestName = $name . ($preview ? '.preview.json' : '.json');
     $dir = $work . '/' . $name;
     mkdir($dir, 0700);
     $zip = $dir . '/' . $zipName;
@@ -110,7 +112,7 @@ function publish_transition(array $release, string $from, string $to, array $old
     verify_update_zip($zip, $payload);
     if (isset($assets[$manifestName])) {
         $bytes = asset_download($release, $assets[$manifestName], 524288);
-        $existing = verify_manifest($bytes, $from, $to);
+        $existing = verify_manifest($bytes, $from, $to, RELEASE_KEY, $preview);
         ksort($existing['files']);
         if ($existing !== $payload) release_fail('Existing manifest differs from expected transition');
         echo 'Already published: ' . $name . PHP_EOL;
@@ -119,7 +121,7 @@ function publish_transition(array $release, string $from, string $to, array $old
     $bytes = sign_envelope($payload, $secret);
     if (strlen($bytes) > 524288) release_fail('Manifest exceeds client limits');
     atomic_publish($manifest, $bytes);
-    verify_manifest(file_get_contents($manifest), $from, $to);
+    verify_manifest(file_get_contents($manifest), $from, $to, RELEASE_KEY, $preview);
     if (!isset($assets[$zipName])) command(['gh', 'release', 'upload', 'v' . $to, $zip, '--repo', RELEASE_REPO]);
     command(['gh', 'release', 'upload', 'v' . $to, $manifest, '--repo', RELEASE_REPO]);
     return true;
@@ -147,8 +149,11 @@ try {
         $candidates = array_filter(array_keys($releases), static fn($v) => str_starts_with($v, $to . '-rc.'));
         usort($candidates, static fn($a, $b) => version_compare($b, $a));
         $pending = $candidates[0] ?? null;
+        $preview = str_contains($to, '-rc.');
         foreach ($releases as $from => $release) {
-            if (!compatible_channel($from, $to)) continue;
+            if (!compatible_channel($from, $to, $preview)) continue;
+            // Candidates of a completed series first take its stable release.
+            if ($preview && str_contains($from, '-rc.') && isset($releases[explode('-rc.', $from)[0]])) continue;
             $old = distribution($release, $work);
             $changes = expected_changes($old['files'], $current['files']);
             if (!$changes) {
@@ -161,6 +166,7 @@ try {
             }
         }
         if ($pending !== null) release_fail("Missing signed upgrade from $pending to $to");
+        if ($preview && !$published) release_fail("No compatible preview transitions to $to");
         echo 'Compatible transitions: ' . $published . PHP_EOL;
     } finally {
         sodium_memzero($secret);

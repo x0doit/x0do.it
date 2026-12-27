@@ -733,5 +733,9 @@
   "Продолжить работу": "Reprendre la traduction",
   "Проверьте подключение. Сохранение не подтверждено.": "Vérifiez la connexion. Enregistrement non confirmé.",
   "Сохраняем…": "Enregistrement…",
-  "Сохранено": "Enregistré"
+  "Сохранено": "Enregistré",
+  "Не сохранено": "Non enregistré",
+  "Нет сети. Сохраним при подключении.": "Hors ligne. Enregistrement à la reconnexion.",
+  "Сохранение не подтверждено. Повторяем…": "Enregistrement non confirmé. Nouvel essai…",
+  "Не удалось сохранить. Повторите вручную.": "Échec de l’enregistrement. Réessayez manuellement."
 }

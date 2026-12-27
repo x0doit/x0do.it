@@ -733,5 +733,9 @@
   "Продолжить работу": "Seguir editando",
   "Проверьте подключение. Сохранение не подтверждено.": "Comprueba la conexión. No se confirmó el guardado.",
   "Сохраняем…": "Guardando…",
-  "Сохранено": "Guardado"
+  "Сохранено": "Guardado",
+  "Не сохранено": "Sin guardar",
+  "Нет сети. Сохраним при подключении.": "Sin conexión. Se guardará al recuperar la conexión.",
+  "Сохранение не подтверждено. Повторяем…": "Guardado sin confirmar. Reintentando…",
+  "Не удалось сохранить. Повторите вручную.": "No se pudo guardar. Vuelve a intentarlo manualmente."
 }

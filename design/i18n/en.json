@@ -733,5 +733,9 @@
   "Продолжить работу": "Continue editing",
   "Проверьте подключение. Сохранение не подтверждено.": "Check your connection. Save not confirmed.",
   "Сохраняем…": "Saving…",
-  "Сохранено": "Saved"
+  "Сохранено": "Saved",
+  "Не сохранено": "Unsaved",
+  "Нет сети. Сохраним при подключении.": "Offline. Changes will save when you reconnect.",
+  "Сохранение не подтверждено. Повторяем…": "Save not confirmed. Retrying…",
+  "Не удалось сохранить. Повторите вручную.": "Could not save. Try saving manually."
 }

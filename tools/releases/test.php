@@ -15,6 +15,26 @@ function rejects(callable $fn, string $message): void {
 
 $root = realpath($argv[1] ?? '');
 if (!$root || iterator_count(new FilesystemIterator($root, FilesystemIterator::SKIP_DOTS))) release_fail('Use an empty test directory');
+// A preview is rendered from JSON and cannot rely on an HTML proxy to rewrite CDN links.
+$design = dirname(__DIR__, 2) . '/design';
+foreach (['cpanel/index.tpl', 'install/layout.tpl', 'x0doit/index.tpl'] as $template) {
+    $head = file_get_contents($design . '/' . $template);
+    foreach (['fonts.css', 'fontawesome.min.css'] as $css) {
+        check(str_contains($head, '/design/i18n/' . $css), "Missing $css in $template");
+    }
+    check(!preg_match('~<link\b[^>]+href=["\'](?:https?:)?//~i', $head), "External dependency in $template");
+}
+foreach (['i18n/fonts.css', 'i18n/fontawesome.min.css', 'x0doit/css/portfolio.css'] as $sheet) {
+    $path = $design . '/' . $sheet;
+    preg_match_all('~url\([\'"]?([^\'")]+\.woff2)[\'"]?\)~i', file_get_contents($path), $urls);
+    check(!empty($urls[1]), "No local fonts in $sheet");
+    foreach (array_unique($urls[1]) as $url) {
+        $font = realpath(dirname($path) . '/' . $url);
+        check($font && dirname($font) === realpath($design . '/i18n') &&
+            file_get_contents($font, false, null, 0, 4) === 'wOF2', "Missing or invalid font $url");
+    }
+}
+
 $pair = sodium_crypto_sign_keypair();
 $secret = sodium_crypto_sign_secretkey($pair);
 $key = base64_encode(sodium_crypto_sign_publickey($pair));

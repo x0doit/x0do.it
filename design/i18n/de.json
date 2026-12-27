@@ -733,5 +733,9 @@
   "Продолжить работу": "Weiterbearbeiten",
   "Проверьте подключение. Сохранение не подтверждено.": "Verbindung prüfen. Speicherung nicht bestätigt.",
   "Сохраняем…": "Speichern…",
-  "Сохранено": "Gespeichert"
+  "Сохранено": "Gespeichert",
+  "Не сохранено": "Nicht gespeichert",
+  "Нет сети. Сохраним при подключении.": "Offline. Änderungen werden bei erneuter Verbindung gespeichert.",
+  "Сохранение не подтверждено. Повторяем…": "Speichern nicht bestätigt. Neuer Versuch…",
+  "Не удалось сохранить. Повторите вручную.": "Speichern fehlgeschlagen. Bitte manuell speichern."
 }

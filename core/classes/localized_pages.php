@@ -46,24 +46,30 @@ function site_page_locales(string $section, array $row, bool $single = false): a
     $policy = site_language_policy();
     $source = site_source_locale($section, $id);
     $locales = isset($policy['enabled'][$source]) ? [$source] : [];
+    foreach ($policy['enabled'] as $code => $_) {
+        if ($code !== $source && site_edition_ready($section, $row,
+            static fn($field) => site_translation_for($code, $section, $id, $field, $row[$field], $single))) {
+            $locales[] = $code;
+        }
+    }
+    return $locales;
+}
+
+function site_edition_ready(string $section, array $row, callable $translation): bool {
     $required = match ($section) {
         'posts' => ['title', 'text'],
         'projects' => ['title', 'descr', 'full_descr'],
         'owner' => ['intro_text'],
     };
-    foreach ($policy['enabled'] as $code => $_) {
-        if ($code === $source) continue;
-        $different = false;
-        foreach ($required as $field) {
-            $value = trim((string)($row[$field] ?? ''));
-            if ($value === '') continue;
-            $text = site_translation_for($code, $section, $id, $field, $row[$field], $single);
-            if ($text === null) continue 2;
-            if ($field !== 'title' && trim($text) !== $value) $different = true;
-        }
-        if ($different) $locales[] = $code;
+    $different = false;
+    foreach ($required as $field) {
+        $value = trim((string)($row[$field] ?? ''));
+        if ($value === '') continue;
+        $text = $translation($field);
+        if ($text === null) return false;
+        if ($field !== 'title' && trim($text) !== $value) $different = true;
     }
-    return $locales;
+    return $different;
 }
 
 function site_detail_page(string $section, array $row): void {
@@ -89,6 +95,7 @@ function site_list_locales(string $section, array $rows): array {
 }
 
 function site_page_head(): string {
+    if (isset($GLOBALS['translation_preview'])) return '<meta name="robots" content="noindex, nofollow">';
     global $config, $_TITLE;
     $path = $GLOBALS['page_path'] ?? null;
     $locale = site_locale();

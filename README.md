@@ -125,7 +125,7 @@ For deployment, configure the public host, allowed origins and port using the se
 
 The primary owner can install signed packages from **Settings → Updates**. No GitHub token, PHP CLI or cron job is required. Update Engine 2.1 supports versioned, reversible database migrations. All 0.2.0 release candidates can upgrade directly to 0.2.0 without a schema change. Node.js is managed separately.
 
-**[0.3.0-rc.2](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.2)** · The primary owner can manage languages, track translation coverage and publish localized URLs. Test preview releases on an isolated installation.
+**[0.3.0-rc.3](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.3)** · Translation Studio adds autosaved drafts, field-by-field publishing and private previews. Test preview releases on an isolated installation.
 
 > [!NOTE]
 > The public delivery channel at `updates.x0do.it` is active. Update Engine 2.1 validates the candidate in a separate browser-driven HTTP request and rolls back an interrupted or failed update. Installations predating 0.2 require a one-time controlled base upgrade because their original updater cannot replace its own bootstrap.

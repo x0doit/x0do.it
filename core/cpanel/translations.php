@@ -6,17 +6,7 @@ const TRANSLATION_GROUPS = [
     'services' => 'Услуги', 'stats' => 'Статистика', 'gallery' => 'Галерея',
 ];
 
-function translation_items($db, string $section): array {
-    if (in_array($section, ['settings', 'owner'], true)) return [0 => tr(TRANSLATION_GROUPS[$section])];
-    $query = match ($section) {
-        'services' => 'title FROM `' . DBPREFIX . '_owner_services` ORDER BY sort_order, id',
-        'stats' => 'label AS title FROM `' . DBPREFIX . '_owner_stats` ORDER BY sort_order, id',
-        'posts' => 'title FROM `' . DBPREFIX . '_posts` ORDER BY id DESC',
-        'gallery' => 'title FROM `' . DBPREFIX . "_projects` WHERE gallery != '' ORDER BY id DESC",
-        'projects' => 'title FROM `' . DBPREFIX . '_projects` ORDER BY id DESC',
-    };
-    return array_column($db->super_query('SELECT id, ' . $query, true), 'title', 'id');
-}
+require_once __DIR__ . '/translation_inventory.php';
 
 function translation_sources($db, string $section, int $id, bool $lock = false): array {
     $suffix = $lock ? ' FOR UPDATE' : '';
@@ -82,14 +72,18 @@ function translation_field_states(array $sources, array $records, string $locale
         if ($status === 'empty' && $original) {
             $status = 'original';
         }
-        $fields[$key] = ['source' => $source, 'value' => $draft ?? $public ?? $file ?? '', 'status' => $status, 'has_draft' => $draft !== null];
+        $live = $public === null ? $file : ($record['source_hash'] === $hash ? $public : null);
+        $fields[$key] = [
+            'source' => $source, 'value' => $draft ?? $public ?? $file ?? '', 'status' => $status,
+            'has_draft' => $draft !== null, 'live' => $live, 'ready' => $original || $live !== null,
+        ];
     }
     return $fields;
 }
 
-function translation_reply(int $code, string $message): never {
+function translation_reply(int $code, string $message, array $data = []): never {
     http_response_code($code);
-    echo json_encode(['status' => $code === 200 ? 'success' : 'error', 'message' => tr($message)]);
+    echo json_encode(['status' => $code === 200 ? 'success' : 'error', 'message' => tr($message)] + $data);
     exit;
 }
 
@@ -105,9 +99,18 @@ function translation_save($db): never {
         translation_reply(403, 'Обновите страницу и попробуйте снова.');
     }
     if (!is_string($locale) || !isset(site_languages()[$locale]) || !is_string($section) ||
-        !isset(TRANSLATION_GROUPS[$section]) || $id === false || $id < 0 || !in_array($mode, ['draft', 'publish', 'discard'], true)) {
+        !isset(TRANSLATION_GROUPS[$section]) || $id === false || $id < 0 || !in_array($mode, ['draft', 'publish', 'discard', 'preview'], true)) {
         translation_reply(422, 'Не удалось сохранить настройки.');
     }
+    if ($mode === 'preview') {
+        [$fields, $revision] = translation_document($db, $locale, $section, $id);
+        if (!$fields || $revision !== ($_POST['revision'] ?? null)) {
+            translation_reply(409, 'Оригинал или перевод изменился. Обновите страницу.');
+        }
+        require_once CORE_DIR . '/cpanel/translation_preview.php';
+        translation_preview($db, $locale, $section, $id, $fields);
+    }
+
     $db->query('START TRANSACTION');
     try {
         [$fields, $revision] = translation_document($db, $locale, $section, $id, true);
@@ -115,11 +118,11 @@ function translation_save($db): never {
             throw new DomainException('Оригинал или перевод изменился. Обновите страницу.');
         }
         $edits = json_decode((string)($_POST['edits'] ?? ''), true);
-        if (!is_array($edits) || !$edits) throw new DomainException('Нет изменений.');
+        if (!is_array($edits) || !$edits) throw new InvalidArgumentException('Нет изменений.');
         $table = DBPREFIX . '_translations';
         foreach ($edits as $key => $value) {
             if (!isset($fields[$key]) || !is_string($value) || strlen($value) > 1000000) {
-                throw new DomainException('Не удалось сохранить настройки.');
+                throw new InvalidArgumentException('Не удалось сохранить настройки.');
             }
             $source = $fields[$key]['source'];
             $value = trim(str_replace(["\r\n", "\0"], ["\n", ''], $value));
@@ -136,7 +139,7 @@ function translation_save($db): never {
             if ($mode === 'publish' && $section === 'settings') {
                 foreach (['{sname}', '[accent]', '[/accent]'] as $marker) {
                     if (substr_count($source, $marker) !== substr_count($value, $marker)) {
-                        throw new DomainException('Сохраните метки оригинала в переводе.');
+                        throw new InvalidArgumentException('Сохраните метки оригинала в переводе.');
                     }
                 }
             }
@@ -147,45 +150,66 @@ function translation_save($db): never {
             $db->query("INSERT INTO `$table` SET locale = '$locale', section = '$section', entity_id = $id,
                 field_key = '$key', $values ON DUPLICATE KEY UPDATE $values");
         }
+        // Return the revision we wrote, not a concurrent edit committed just after us.
+        [, $revision] = translation_document($db, $locale, $section, $id, true);
         $db->query('COMMIT');
     } catch (Throwable $error) {
         $db->query('ROLLBACK');
+        if ($error instanceof InvalidArgumentException) translation_reply(422, $error->getMessage());
         if ($error instanceof DomainException) translation_reply(409, $error->getMessage());
         error_log('Translation save: ' . $error->getMessage());
         translation_reply(500, 'Не удалось сохранить настройки.');
     }
+    $recent = $_SESSION['studio_recent'] ?? [];
+    $key = "$locale:$section:$id";
+    unset($recent[$key]);
+    $_SESSION['studio_recent'] = array_slice([$key => true] + $recent, 0, 12, true);
     translation_reply(200, match ($mode) {
         'draft' => 'Черновик сохранён.', 'publish' => 'Перевод опубликован.', 'discard' => 'Черновик удалён.',
-    });
+    }, ['revision' => $revision]);
 }
 
 function translation_screen($db): string {
     if (($_GET['view'] ?? null) === 'overview') return translation_overview($db);
     $groups = TRANSLATION_GROUPS;
-    $languages = site_languages();
-    $locale = $_GET['locale'] ?? (site_locale() === 'ru' ? 'en' : 'ru');
+    $policy = site_language_policy();
+    $languages = $policy['ordered'];
+    $targets = array_diff_key($policy['enabled'], [$policy['default'] => true]);
+    $locale = $_GET['locale'] ?? (isset($targets[site_locale()]) ? site_locale() : (array_key_first($targets) ?? $policy['default']));
     if (!is_string($locale) || !isset($languages[$locale])) $locale = 'en';
     $section = $_GET['group'] ?? 'settings';
     if (!is_string($section) || !isset($groups[$section])) $section = 'settings';
-    $items = translation_items($db, $section);
+    $filter = $_GET['filter'] ?? '';
+    if (!is_string($filter) || !isset(STUDIO_FILTERS[$filter])) $filter = '';
+    $records = studio_records($db, $locale, $section);
+    $items = [];
+    foreach (translation_inventory($db, $section) as [, $itemId, $title, $sources]) {
+        $summary = studio_counts(translation_field_states($sources, $records[$locale][$section][$itemId] ?? [], $locale, $section, $itemId));
+        $items[$itemId] = [$title, $summary];
+    }
     $id = (int)($_GET['entity'] ?? array_key_first($items));
     if (!isset($items[$id])) $id = (int)array_key_first($items);
-    $url = cpanel_settings_tab_path('translations') . '?locale=' . $locale . '&amp;group=';
-    $options = $tabs = $list = '';
-    foreach ($languages as $code => $name) {
-        $options .= '<option value="' . $code . '"' . ($code === $locale ? ' selected' : '') . '>' . $name . '</option>';
-    }
+    $tabs = $list = $filters = '';
     foreach ($groups as $key => $label) {
-        $tabs .= '<a href="' . $url . $key . '"' . ($key === $section ? ' aria-current="page"' : '') . '>' . tr_html($label) . '</a>';
+        $tabs .= '<a href="/cpanel/settings/translations?locale=' . $locale . '&amp;group=' . $key . '"'
+            . ($key === $section ? ' aria-current="page"' : '') . '>' . tr_html($label) . '</a>';
     }
-    foreach ($items as $key => $title) {
-        $list .= '<a href="' . $url . $section . '&amp;entity=' . $key . '"' . ($key === $id ? ' aria-current="page"' : '')
-            . '><span>' . cpanel_e($title) . '</span><i class="fas fa-chevron-right" aria-hidden="true"></i></a>';
+    foreach (['' => 'Все материалы'] + STUDIO_FILTERS as $key => $label) {
+        $filters .= '<option value="' . $key . '"' . ($key === $filter ? ' selected' : '') . '>' . tr_html($label) . '</option>';
+    }
+    foreach ($items as $key => [$title, $counts]) {
+        $states = array_keys(array_filter(array_intersect_key($counts, STUDIO_FILTERS)));
+        $status = $counts['stale'] ? 'stale' : ($counts['draft'] ? 'draft' : '');
+        $list .= '<a href="' . studio_link($locale, $section, $key, $filter) . '" data-flags="' . implode(' ', $states)
+            . '"' . ($key === $id ? ' aria-current="page"' : '') . '><span>' . cpanel_e($title)
+            . ($status ? '<small data-flag="' . $status . '">' . tr_html(STUDIO_FILTERS[$status]) . '</small>' : '')
+            . '</span><b>' . $counts['ready'] . ' / ' . $counts['total'] . '</b></a>';
     }
     $empty = '<p class="translation-empty">' . tr_html('Нет материалов.') . '</p>';
-    $nav = count($items) > 1 ? '<aside class="translation-items cpanel-field"><input type="search" data-translation-search placeholder="'
-        . tr_html('Поиск по названию') . '" aria-label="' . tr_html('Поиск по названию') . '"><nav>' . $list . '</nav>'
-        . '<p hidden data-no-results>' . tr_html('Нет материалов.') . '</p></aside>' : '';
+    $nav = '<aside id="studio-list" class="translation-items cpanel-field"><h3>' . tr_html('Материалы')
+        . '</h3><input type="search" data-translation-search placeholder="' . tr_html('Поиск по названию')
+        . '" aria-label="' . tr_html('Поиск по названию') . '"><select data-studio-filter aria-label="' . tr_html('Статус')
+        . '">' . $filters . '</select><nav>' . $list . '</nav><p hidden data-no-results>' . tr_html('Нет материалов.') . '</p></aside>';
     $token = $_SESSION['translation_token'] ??= bin2hex(random_bytes(32));
     [$fields, $revision] = $items ? translation_document($db, $locale, $section, $id) : [[], ''];
     $labels = [
@@ -204,14 +228,9 @@ function translation_screen($db): string {
     $states = ['original' => 'Оригинал', 'empty' => 'Нет перевода', 'draft' => 'Черновик', 'published' => 'Опубликовано',
         'file' => 'Из словаря', 'stale' => 'Оригинал изменён'];
     $rows = '';
-    $done = 0;
-    $hasDraft = false;
-    $canPublish = false;
+    $sourceLocale = site_source_locale($section === 'gallery' ? 'projects' : $section, $id);
     foreach ($fields as $field => $entry) {
         $state = $entry['status'];
-        $hasDraft = $hasDraft || $entry['has_draft'];
-        $canPublish = $canPublish || $state === 'draft';
-        if (in_array($state, ['original', 'file', 'published'], true)) ++$done;
         $source = cpanel_e($entry['source']);
         $label = $section === 'gallery' ? tr_html('Подпись') . ' · ' . cpanel_e(basename($entry['source'])) : tr_html($labels[$field]);
         $height = min(16, max(2, (int)ceil(mb_strlen($entry['source']) / 55)));
@@ -219,27 +238,36 @@ function translation_screen($db): string {
             $source = '<img src="' . $source . '" loading="lazy" alt="' . $label . '">';
         }
         $value = htmlspecialchars($entry['value'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $rows .= '<div class="translation-row cpanel-field" data-state="' . $state . '">'
-            . '<label for="tr-' . $field . '">' . $label . '</label>'
+        $rows .= '<div class="translation-row" data-state="' . $state . '">'
+            . '<div class="translation-label"><label for="tr-' . $field . '">' . $label . '</label>'
             . '<span class="translation-state">' . tr_html($states[$state]) . '</span>'
-            . '<div class="translation-source" dir="auto">' . $source . '</div>'
+            . '<input type="checkbox" data-select-field aria-label="' . tr_html('Выбрать') . ': ' . $label . '"'
+            . ($entry['has_draft'] || $state === 'stale' ? '' : ' disabled') . '></div>'
+            . '<details open class="translation-source"><summary>' . tr_html('Оригинал') . '</summary><div lang="' . $sourceLocale . '" dir="auto">' . $source . '</div></details>'
             . '<textarea id="tr-' . $field . '" name="' . $field . '" rows="' . $height . '" lang="' . $locale . '" dir="auto"'
             . ($entry['has_draft'] ? ' data-draft' : '') . '>' . $value . '</textarea>'
             . ($state === 'stale' ? '<label class="translation-review"><input type="checkbox" data-review> ' . tr_html('Перевод проверен') . '</label>' : '') . '</div>';
     }
+    $counts = studio_counts($fields);
     $editor = !$fields ? $empty : cpanel_tpl('sections/translations', [
         '{token}' => $token, '{locale-code}' => $locale, '{language-name}' => $languages[$locale],
         '{entity-id}' => $id, '{group}' => $section, '{revision}' => $revision, '{rows}' => $rows,
-        '{item-title}' => cpanel_e($items[$id]), '{progress}' => $done . ' / ' . count($fields),
-        '{draft-hidden}' => $hasDraft ? '' : 'hidden', '{publish-disabled}' => $canPublish ? '' : 'disabled',
-        '{original}' => tr_html('Оригинал'), '{discard}' => tr_html('Удалить черновик'),
+        '{item-title}' => cpanel_e($items[$id][0]), '{progress}' => $counts['ready'] . ' / ' . $counts['total'],
+        '{original}' => $languages[$sourceLocale], '{discard}' => tr_html('Удалить черновик'),
         '{draft}' => tr_html('Сохранить черновик'), '{publish}' => tr_html('Опубликовать'),
+        '{select}' => tr_html('Выбрать все'), '{preview}' => tr_html('Предпросмотр'),
+        '{surfaces}' => $section === 'projects' ? '<select data-surface aria-label="' . tr_html('Предпросмотр')
+            . '"><option value="detail">' . tr_html('Проект') . '</option><option value="catalog">' . tr_html('Все проекты') . '</option></select>' : '',
+        '{mobile}' => tr_html('Телефон'), '{wide}' => tr_html('Компьютер'),
+        '{theme-label}' => tr_html('Сменить тему'), '{close}' => tr_html('Закрыть'),
     ]);
-    $original = in_array($section, ['posts', 'projects'], true) && $items ? translation_original_form($section, $id, $token) : '';
-    return '<div class="translation-workbench"><div class="translation-context"><a href="/cpanel/settings/translations?view=overview">'
-        . '<i class="fas fa-arrow-left"></i> ' . tr_html('Обзор переводов') . '</a>' . $original . '</div>'
-        . '<div class="translation-toolbar"><nav>' . $tabs . '</nav>'
-        . '<label class="cpanel-field"><span>' . tr_html('Язык перевода') . '</span><select data-translation-locale data-group="'
-        . $section . '" data-entity="' . $id . '">' . $options . '</select></label></div>'
+    $original = $fields && in_array($section, ['posts', 'projects'], true) ? translation_original_form($section, $id, $token)
+        : '<span>' . $languages[$sourceLocale] . '</span>';
+    return '<div class="translation-workbench"><nav class="studio-tabs">' . $tabs . '</nav>'
+        . '<div class="translation-toolbar"><button type="button" class="cpanel-icon-btn" data-list-toggle aria-controls="studio-list" aria-expanded="true" title="'
+        . tr_html('Материалы') . '" aria-label="' . tr_html('Материалы') . '"><i class="fas fa-list"></i></button>'
+        . $original . '<i class="fas fa-arrow-right"></i><label class="cpanel-field"><span>' . tr_html('Язык перевода')
+        . '</span><select data-translation-locale data-group="' . $section . '" data-entity="' . $id . '">'
+        . language_options($locale) . '</select></label></div>'
         . '<div class="translation-layout">' . $nav . $editor . '</div></div>';
 }

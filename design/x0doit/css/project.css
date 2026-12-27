@@ -14,7 +14,8 @@
     }
 
     .project-detail-hero {
-        height: 400px;
+        min-height: 400px;
+        background-color: #35313a;
         background-size: cover;
         background-position: center;
         display: flex;
@@ -43,18 +44,20 @@
         font-size: 0.9rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0;
         margin-bottom: 12px;
-        color: var(--md-sys-color-primary-container, #f3ebfa);
+        overflow-wrap: anywhere;
+        color: #fff;
+        text-shadow: 0 1px 4px rgba(0,0,0,.72);
     }
 
     .project-detail-title {
         font-family: var(--font-heading, 'Unbounded Numeric', 'Syne', sans-serif);
-        font-size: clamp(2.1rem, 5vw, 3rem);
+        font-size: 3rem;
         font-weight: 800;
         line-height: 1.1;
         margin: 0 0 16px 0;
-        letter-spacing: -0.03em;
+        letter-spacing: 0;
         max-width: 760px;
         overflow-wrap: anywhere;
     }
@@ -564,7 +567,7 @@
             padding: 30px;
         }
         .project-detail-title {
-            font-size: clamp(2.25rem, 11vw, 3rem);
+            font-size: 2.25rem;
             line-height: 1.02;
             letter-spacing: 0;
         }
@@ -624,6 +627,8 @@
     }
 
     @media (max-width: 560px) {
+        .project-detail-title { font-size: 1.875rem; }
+        .project-detail-hero-content { padding: 24px; }
         .project-gallery {
             margin-top: 32px;
         }

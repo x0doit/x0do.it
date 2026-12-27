@@ -88,6 +88,11 @@ function site_translation(string $section, int $id, string $field, string $sourc
 }
 
 function site_translation_for(string $locale, string $section, int $id, string $field, string $source, bool $single = false): ?string {
+    // Only the authenticated Studio POST renderer sets this request-local overlay.
+    $preview = $GLOBALS['translation_preview'][$locale][$section][$id][$field] ?? null;
+    if ($preview !== null && $preview['hash'] === site_source_hash($source)) {
+        return $preview['text'] !== '' ? $preview['text'] : site_file_translation($locale, $section, $id, $field, $source);
+    }
     $record = site_public_translations($locale, $section, $single ? $id : null)[$id][$field] ?? null;
     if ($record !== null) {
         return $record['source_hash'] === site_source_hash($source) ? $record['published'] : null;

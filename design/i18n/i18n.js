@@ -21,11 +21,10 @@
         return [Math.round(h * 60), Math.round(d ? d / (1 - Math.abs(2 * l - 1)) * 100 : 0), Math.round(l * 100)];
     }
 
-    function applyAppearance() {
-        const dark = mode === 'dark' || (mode === 'auto' && media.matches);
+    function paletteFor(dark) {
         const [h, s, l] = hexToHsl(accent);
         const tone = (sat, light) => `hsl(${h}, ${sat}%, ${light}%)`;
-        const palette = {
+        return {
             primary: tone(dark ? Math.max(18, Math.min(s, 60)) : s, dark ? 77 : Math.min(l, 46)),
             'on-primary': dark ? tone(26, 15) : '#fff',
             'primary-container': tone(Math.min(s, 50), dark ? 27 : 93),
@@ -45,6 +44,11 @@
             error: dark ? '#ffb4ab' : '#b3261e',
             success: dark ? '#83d6b1' : '#18794e'
         };
+    }
+
+    function applyAppearance() {
+        const dark = mode === 'dark' || (mode === 'auto' && media.matches);
+        const palette = paletteFor(dark);
         root.dataset.appearance = dark ? 'dark' : 'light';
         root.style.colorScheme = dark ? 'dark' : 'light';
         Object.entries(palette).forEach(([key, value]) => root.style.setProperty('--md-sys-color-' + key, value));
@@ -59,6 +63,7 @@
     }
 
     window.SiteAppearance = {
+        paletteFor,
         applyColor(color) {
             if (!/^#[0-9a-f]{6}$/i.test(color)) return;
             accent = color;

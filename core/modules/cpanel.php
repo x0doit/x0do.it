@@ -14,6 +14,8 @@ $is_root_user = intval($_USER['user_id']) === 1;
 $is_language_tab = ($_GET['section'] ?? '') === 'settings' && ($_GET['tab'] ?? '') === 'languages';
 $is_translation_tab = ($_GET['section'] ?? '') === 'settings' && ($_GET['tab'] ?? '') === 'translations';
 if ($is_translation_tab || $is_language_tab) {
+    header('Cache-Control: private, no-store');
+    header('X-Robots-Tag: noindex, nofollow');
     if (!$is_root_user) {
         http_response_code(403);
         exit;
@@ -68,8 +70,8 @@ if ($section === 'settings') {
         $section_title = tr('Языки');
         $section_note = tr('Языки сайта и порядок в меню.');
     } elseif ($settings_tab === 'translations') {
-        $section_title = tr('Переводы');
-        $section_note = tr('Тексты сайта, проекты и публикации на разных языках.');
+        $section_title = 'Translation Studio';
+        $section_note = '';
     } elseif ($settings_tab === 'owner') {
         $section_title = (tr('О владельце'));
         $section_note = (tr('Публичный профиль, первый экран, статистика, навыки, услуги и соцсети владельца.'));
@@ -132,15 +134,22 @@ $site_theme_url = '/design/' . $config['theme'];
 $cpanel_js_version = cpanel_asset_version('js/cpanel.js');
 $settings_nav_item = '';
 if ($is_root_user) {
-    $settings_open = $section === 'settings';
-    $settings_nav_item = '<div class="cpanel-nav-group ' . ($settings_open ? 'active is-open' : '') . '" data-cpanel-nav-group="settings">'
+    $settings_open = $section === 'settings' && !$is_translation_tab;
+    $studio = cpanel_settings_tab_path('translations');
+    $settings_nav_item = '<div class="cpanel-nav-group ' . ($is_translation_tab ? 'active is-open' : '') . '" data-cpanel-nav-group="translations">'
+        . '<button type="button" class="cpanel-nav-parent ' . ($is_translation_tab ? 'active' : '') . '" data-cpanel-nav-toggle-group="translations" aria-expanded="' . ($is_translation_tab ? 'true' : 'false') . '">'
+        . '<i class="fas fa-language"></i><span>' . tr_html('Переводы') . '</span><i class="fas fa-chevron-down cpanel-nav-group__chevron"></i></button>'
+        . '<div class="cpanel-nav-sub">'
+        . '<a href="' . $studio . '?view=overview" data-cpanel-nav-tab="translations" data-studio-view="overview"><i class="fas fa-chart-simple"></i><span>' . tr_html('Обзор') . '</span></a>'
+        . '<a href="' . $studio . '" data-cpanel-nav-tab="translations" data-studio-view="editor"><i class="fas fa-file-lines"></i><span>' . tr_html('Материалы') . '</span></a>'
+        . '</div></div>';
+    $settings_nav_item .= '<div class="cpanel-nav-group ' . ($settings_open ? 'active is-open' : '') . '" data-cpanel-nav-group="settings">'
         . '<button type="button" class="cpanel-nav-parent ' . ($settings_open ? 'active' : '') . '" data-cpanel-nav-toggle-group="settings" aria-expanded="' . ($settings_open ? 'true' : 'false') . '">'
         . ('<i class="fas fa-sliders"></i><span>' . tr_html('Настройки') . '</span><i class="fas fa-chevron-down cpanel-nav-group__chevron"></i></button>')
         . '<div class="cpanel-nav-sub">'
         . '<a href="' . cpanel_settings_tab_path('site') . '" class="' . ($settings_open && $settings_tab === 'site' ? 'active' : '') . ('" data-cpanel-nav-section="settings" data-cpanel-nav-tab="site"><i class="fas fa-globe"></i><span>' . tr_html('Сайт') . '</span></a>')
         . '<a href="' . cpanel_settings_tab_path('owner') . '" class="' . ($settings_open && $settings_tab === 'owner' ? 'active' : '') . ('" data-cpanel-nav-section="settings" data-cpanel-nav-tab="owner"><i class="fas fa-user-gear"></i><span>' . tr_html('О владельце') . '</span></a>')
         . '<a href="' . cpanel_settings_tab_path('languages') . '" class="' . ($settings_open && $settings_tab === 'languages' ? 'active' : '') . '" data-cpanel-nav-section="settings" data-cpanel-nav-tab="languages"><i class="fas fa-globe"></i><span>' . tr_html('Языки') . '</span></a>'
-        . '<a href="' . cpanel_settings_tab_path('translations') . '?view=overview" class="' . ($settings_open && $settings_tab === 'translations' ? 'active' : '') . '" data-cpanel-nav-section="settings" data-cpanel-nav-tab="translations"><i class="fas fa-language"></i><span>' . tr_html('Переводы') . '</span></a>'
         . '<a href="' . cpanel_settings_tab_path('updates') . '" class="' . ($settings_open && $settings_tab === 'updates' ? 'active' : '') . ('" data-cpanel-nav-section="settings" data-cpanel-nav-tab="updates"><i class="fas fa-arrows-rotate"></i><span>' . tr_html('Обновления') . '</span></a>')
         . '</div></div>';
 }

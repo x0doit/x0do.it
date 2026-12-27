@@ -2215,11 +2215,7 @@
         }
     }
 
-    .translation-workbench {
-        max-width: 1400px;
-    }
-
-    .locale-settings, .locale-overview { max-width: 1080px; }
+    .locale-settings { max-width: 1080px; }
     .translation-context, .locale-row, .locale-auto, .locale-row label, [data-original-language].cpanel-field {
         display: flex;
         align-items: center;
@@ -2236,7 +2232,7 @@
     .translation-context a:hover, .locale-overview a:hover { text-decoration: underline; }
     [data-original-language].cpanel-field { flex-wrap: wrap; }
     [data-original-language].cpanel-field select { width: auto; min-width: 146px; }
-    .locale-options, .locale-coverage, #materials a {
+    .locale-options, #materials a {
         display: grid;
         align-items: center;
         gap: 18px;
@@ -2246,7 +2242,7 @@
     .locale-options select { min-width: 0; }
     .locale-auto { margin: 22px 0; }
     .locale-settings input[type="checkbox"] { width: 19px; height: 19px; flex: none; accent-color: var(--cpanel-accent); }
-    .locale-row, .locale-coverage, #materials a {
+    .locale-row, #materials a {
         border-top: 1px solid var(--cpanel-line);
         padding: 12px 0;
     }
@@ -2254,11 +2250,7 @@
     .locale-row small, .locale-overview small { color: var(--cpanel-muted); font-weight: 500; }
     .locale-row:first-child [data-move="up"], .locale-row:last-child [data-move="down"] { visibility: hidden; }
     .locale-order { margin-bottom: 20px; }
-    .locale-coverage { grid-template-columns: 1fr 1.35fr repeat(3, 1fr); padding: 18px 0; }
-    .locale-coverage > div { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.86rem; }
-    .locale-coverage progress { min-width: 24px; width: 68%; height: 9px; accent-color: var(--cpanel-accent); }
-    .locale-coverage small { font-size: 0.81rem; display: block; margin-bottom: 4px; }
-    .locale-coverage > a, .locale-options label { min-width: 0; overflow-wrap: anywhere; }
+    .locale-options label { min-width: 0; overflow-wrap: anywhere; }
     #materials { margin-top: 28px; scroll-margin-top: 92px; }
     #materials h2 { margin-bottom: 18px; }
     #materials a { grid-template-columns: 1fr 3fr auto; overflow-wrap: anywhere; }
@@ -2266,153 +2258,231 @@
     #materials i { margin-left: 10px; font-size: 0.74rem; }
     @media (max-width: 780px) {
         .locale-options { grid-template-columns: minmax(0, 1fr); }
-        .locale-coverage { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        .locale-coverage > div { grid-column: span 2; justify-content: flex-end; }
         .locale-row, .locale-row label { gap: 6px; }
         .locale-row small { font-size: 0.72rem; }
-        .locale-coverage small { font-size: 0.76rem; }
         #materials a { gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
         #materials small { grid-column: 1 / -1; }
     }
-    .translation-toolbar,
-    .translation-toolbar nav,
-    .translation-editor header,
-    .translation-actions {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
-    .translation-toolbar {
-        padding-bottom: 16px;
-        border-bottom: 1px solid var(--cpanel-line);
-    }
-
-    .translation-toolbar nav {
-        justify-content: flex-start;
-        gap: 4px;
-    }
-
-    .translation-toolbar a,
-    .translation-items a {
-        display: flex;
-        text-decoration: none;
-        align-items: center;
-        gap: 10px;
-        font-size: 0.86rem;
-        font-weight: 700;
-        border-radius: 7px;
-        padding: 11px 13px;
-        color: var(--cpanel-ink);
-    }
-
-    .translation-items a[hidden],
-    .translation-actions [hidden] { display: none; }
-    .translation-toolbar a:hover,
-    .translation-items a:hover { background: var(--cpanel-surface-variant); }
-    .translation-workbench a[aria-current] {
-        color: var(--md-sys-color-on-primary-container);
-        background: var(--cpanel-accent-soft);
-    }
-
-    .translation-toolbar label,
-    .translation-review { font-size: 0.8rem; color: var(--cpanel-ink); }
-    .translation-toolbar .cpanel-field {
-        grid-template-columns: auto minmax(135px, 1fr);
-        align-items: center;
-        gap: 12px;
-    }
-
-    .translation-layout {
-        display: flex;
-        align-items: flex-start;
-        gap: 24px;
-        padding-top: 20px;
-    }
-
-    .translation-items {
-        position: sticky;
-        top: 84px;
-        width: 250px;
+    .translation-workbench, .locale-overview {
+        max-width: 1460px;
         min-width: 0;
-        gap: 12px;
+        font-size: .92rem;
+        line-height: 1.5;
     }
-
-    .translation-items nav {
-        max-height: calc(100dvh - 180px);
-        overflow: auto;
-    }
-
-    .translation-items a { justify-content: space-between; overflow-wrap: anywhere; }
-    .translation-items a i { font-size: 0.68rem; }
-    .translation-editor { flex: 1; min-width: 0; }
-    .translation-editor h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
-    .translation-editor header span { font-size: 0.9rem; color: var(--cpanel-accent); font-weight: 800; }
-    .translation-head,
-    .translation-editor .translation-row {
+    .cpanel-workspace:has(.translation-workbench, .locale-overview) .cpanel-topbar :is(.cpanel-eyebrow,p) { display: none; }
+    .cpanel-workspace:has(.translation-workbench, .locale-overview) h1 { font-size: 1.75rem; margin: 0; }
+    .locale-overview { max-width: 1200px; }
+    .locale-overview h3, .translation-items h3 { font-size: 1rem; margin: 0; }
+    .studio-columns, .locale-coverage {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 24px;
-        align-items: start;
-    }
-
-    .translation-head {
-        color: var(--cpanel-ink);
-        margin-top: 22px;
-        padding-bottom: 12px;
-        font-weight: 700;
-        font-size: 0.84rem;
-    }
-
-    .translation-head span:last-child { color: var(--cpanel-accent); }
-    .translation-row { padding: 17px 0; border-top: 1px solid var(--cpanel-line); }
-    .translation-row label { overflow-wrap: anywhere; }
-    .translation-state { font-size: 0.8rem; color: var(--cpanel-ink); }
-    [data-state="draft"] .translation-state,
-    [data-state="file"] .translation-state { color: var(--cpanel-accent); }
-    [data-state="published"] .translation-state { color: var(--cpanel-success); }
-    [data-state="stale"] .translation-state { color: var(--cpanel-warning); }
-    .translation-row textarea,
-    .translation-source {
-        font-size: 0.93rem;
-        line-height: 1.55;
+        grid-template-columns: minmax(126px, 1.1fr) 1.2fr 1fr .9fr .8fr .9fr;
+        align-items: center;
+        gap: 14px;
+        padding: 0 14px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
         overflow-wrap: anywhere;
     }
-
-    .translation-source { white-space: pre-wrap; color: var(--cpanel-ink); max-height: 400px; overflow: auto; }
-    .translation-source img { max-width: 100%; max-height: 140px; border-radius: 6px; }
-    .translation-row textarea { background: var(--cpanel-surface); min-height: 68px; scroll-margin-block: 84px; }
-    .translation-row .translation-review { grid-column: 2; display: flex; gap: 8px; align-items: center; }
-    .translation-review input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--cpanel-accent); }
-
+    .studio-columns {
+        background: var(--cpanel-surface-variant);
+        color: var(--cpanel-ink);
+        font-size: .8rem;
+        font-weight: 700;
+        padding-block: 12px;
+        border-radius: 8px 8px 0 0;
+    }
+    .studio-columns :first-child { text-align: left; }
+    .locale-coverage {
+        background: var(--cpanel-surface);
+        border-bottom: 1px solid var(--cpanel-line);
+        font-size: .88rem;
+        font-weight: 600;
+    }
+    .locale-coverage a {
+        min-width: 0;
+        padding: 14px 0;
+        text-decoration: none;
+        color: var(--cpanel-ink);
+    }
+    .locale-coverage a:first-child { display: flex; align-items: center; gap: 10px; text-align: left; color: var(--cpanel-strong); }
+    .locale-coverage b {
+        flex: none;
+        text-align: center;
+        font-size: .72rem;
+        padding: 7px 0;
+        width: 34px;
+        color: var(--cpanel-accent);
+        background: var(--cpanel-accent-soft);
+        border-radius: 8px;
+    }
+    .locale-coverage a:first-child small { display: block; }
+    .locale-coverage a:hover, .studio-queues a:hover { color: var(--cpanel-accent); text-decoration: underline; }
+    .locale-coverage > div { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+    .locale-coverage progress { flex: 1; min-width: 20px; max-width: 100%; height: 7px; accent-color: var(--cpanel-accent); }
+    .locale-coverage [data-filter] small, .locale-coverage > span small { display: none; }
+    .locale-coverage strong, .translation-items small { color: var(--cpanel-accent); }
+    .locale-coverage [data-filter="stale"] strong, .translation-items [data-flag="stale"], [data-state="stale"] .translation-state { color: var(--cpanel-warning); }
+    [data-appearance="dark"] .cpanel-workspace { --cpanel-warning: #ffc273; --cpanel-success: #83d6b1; --cpanel-danger: #ffb4ab; }
+    .studio-queues { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 30px; margin-top: 32px; }
+    .studio-queues h3 { padding-bottom: 12px; }
+    .studio-queues i { color: var(--cpanel-accent); margin-right: 10px; }
+    .studio-queues a { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid var(--cpanel-line); overflow-wrap: anywhere; }
+    .studio-queues p { color: var(--cpanel-ink); font-size: .86rem; margin: 0; }
+    .studio-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--cpanel-line); }
+    .studio-tabs a { padding: 10px 12px; text-decoration: none; color: var(--cpanel-ink); font-weight: 700; border-bottom: 3px solid transparent; }
+    .studio-tabs a[aria-current], .studio-tabs a:hover { color: var(--cpanel-accent); border-color: currentColor; }
+    .translation-toolbar, .translation-editor header, .translation-actions, .translation-label, .translation-actions label, .translation-review {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .translation-toolbar { padding-block: 18px; }
+    .translation-toolbar label.cpanel-field { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 700; font-size: .84rem; }
+    .translation-toolbar [data-original-language] button:disabled { visibility: hidden; }
+    .translation-toolbar [data-list-toggle][aria-expanded=true], .studio-preview button[aria-pressed=true] {
+        background: var(--cpanel-accent-soft);
+        color: var(--cpanel-accent);
+    }
+    .translation-toolbar .cpanel-field select { width: auto; height: 40px; padding-block: 6px; }
+    .translation-toolbar > i { color: var(--cpanel-muted); }
+    .translation-workbench [hidden] { display: none; }
+    .translation-layout { display: flex; align-items: flex-start; gap: 28px; }
+    .translation-items {
+        width: 23%;
+        max-width: 290px;
+        min-width: 195px;
+        gap: 10px;
+        flex: none;
+        position: sticky;
+        top: 84px;
+        font-size: .875rem;
+        padding-top: 8px;
+    }
+    .translation-items h3 { margin-bottom: 6px; }
+    .translation-items :is(input,select) { min-width: 0; height: 40px; padding: 8px 10px; background: var(--cpanel-surface); }
+    .translation-items nav { max-height: max(130px,calc(100dvh - 265px)); overflow: auto; }
+    .translation-items a { display: flex; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 8px; color: var(--cpanel-ink); text-decoration: none; overflow-wrap: anywhere; font-weight: 700; }
+    .translation-items a:hover { background: var(--cpanel-surface-variant); }
+    .translation-items a[aria-current] { background: var(--cpanel-accent-soft); color: var(--md-sys-color-on-primary-container); }
+    .translation-items small { display: block; margin-top: 3px; }
+    .translation-items b { font-size: .74rem; white-space: nowrap; }
+    .translation-editor { flex: 1; min-width: 0; }
+    .translation-editor header { min-height: 44px; margin-bottom: 18px; }
+    .translation-editor h2 { margin: 0; font-size: 1.23rem; overflow-wrap: anywhere; }
+    .translation-editor header span { font-size: .85rem; font-weight: 700; color: var(--cpanel-ink); }
+    .translation-editor [data-preview] { margin-left: auto; }
+    .translation-head, .translation-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 18px; }
+    .translation-head { font-size: .8rem; font-weight: 800; padding-block: 10px; color: var(--cpanel-ink); }
+    .translation-head span:last-child { color: var(--cpanel-accent); }
+    .translation-row { row-gap: 9px; border-top: 1px solid var(--cpanel-line); padding: 16px 0 20px; }
+    .translation-label { grid-column: 1 / -1; }
+    .translation-label label { margin-right: auto; font-weight: 700; overflow-wrap: anywhere; }
+    .translation-state { color: var(--cpanel-ink); font-size: .8rem; font-weight: 600; }
+    [data-state="draft"] .translation-state { color: var(--cpanel-accent); }
+    [data-state="published"] .translation-state { color: var(--cpanel-success); }
+    .translation-editor input[type=checkbox] { accent-color: var(--cpanel-accent); width: 18px; height: 18px; cursor: pointer; margin: 0; flex: none; }
+    .translation-editor :disabled { opacity: .45; cursor: default; }
+    .translation-source, .translation-row textarea {
+        padding: 12px 14px;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+        font-size: .95rem;
+        border-radius: 8px;
+        min-width: 0;
+    }
+    .translation-source { background: var(--cpanel-surface-variant); color: var(--cpanel-ink); }
+    .translation-source div { white-space: pre-wrap; }
+    .translation-source summary { display: none; cursor: pointer; font-size: .84rem; font-weight: 700; }
+    .translation-source img { max-width: 100%; max-height: 170px; border-radius: 5px; }
+    .translation-row textarea {
+        border: 1px solid var(--cpanel-line);
+        background: var(--cpanel-surface);
+        color: var(--cpanel-strong);
+        resize: vertical;
+        min-height: 74px;
+        width: 100%;
+        scroll-margin-block: 100px 148px;
+    }
+    .translation-row textarea:focus { outline: 2px solid var(--cpanel-accent); outline-offset: 1px; }
+    .translation-review { grid-column: 2; font-size: .83rem; }
     .translation-actions {
         position: sticky;
         bottom: 0;
-        background: var(--cpanel-bg);
+        z-index: 2;
         justify-content: flex-end;
-        padding: 15px 0;
         border-top: 1px solid var(--cpanel-line);
+        padding: 14px 0 max(14px,env(safe-area-inset-bottom));
+        background: var(--cpanel-bg);
+        font-size: .82rem;
     }
-    .translation-actions button { font-size: 0.85rem; }
-    .translation-actions button:disabled { opacity: 0.55; cursor: default; }
+    .translation-actions output { margin-right: auto; color: var(--cpanel-ink); overflow-wrap: anywhere; }
+    .translation-actions output.is-error { color: var(--cpanel-danger); width: 100%; }
+    .translation-actions label { gap: 7px; }
+    .translation-actions [data-selected-count] { min-width: 1.5em; font-variant-numeric: tabular-nums; }
+    .studio-preview {
+        width: min(1560px,96%);
+        height: 92dvh;
+        padding: 0;
+        border-radius: 8px;
+        border: 1px solid var(--cpanel-line);
+        color: var(--cpanel-strong);
+        background: var(--cpanel-surface-variant);
+    }
+    .studio-preview::backdrop { background: rgb(12 10 20 / .48); }
+    .studio-preview header { height: 60px; gap: 4px; padding: 0 10px; background: var(--cpanel-surface); margin: 0; flex-wrap: nowrap; }
+    .studio-preview header strong { margin-right: auto; font-size: .9rem; }
+    .studio-preview select { max-width: 44%; min-width: 0; color: inherit; background: var(--cpanel-bg); border: 1px solid var(--cpanel-line); padding: 6px; border-radius: 6px; }
+    .studio-preview button { width: 40px; height: 40px; border-radius: 50%; padding: 0; cursor: pointer; color: inherit; background: transparent; border: none; }
+    .studio-preview button:hover { background: var(--cpanel-surface-variant); }
+    .studio-preview iframe { display: block; border: 0; margin: 0 auto; width: 100%; height: calc(100% - 60px); background: var(--cpanel-bg); }
+    .studio-preview .is-mobile { max-width: 390px; }
+    @media (max-width: 1180px) {
+        .translation-layout { gap: 16px; }
+        .translation-toolbar .cpanel-field > :is(span,label) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+        .translation-actions { gap: 8px; }
+    }
+    @media (max-width: 1080px) {
+        .studio-columns { display: none; }
+        .locale-coverage { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px 14px; padding-block: 9px; }
+        .locale-coverage [data-filter] small, .locale-coverage > span small { display: block; color: var(--cpanel-ink); }
+        .locale-coverage > div { flex-wrap: wrap; }
+        .locale-coverage a { padding-block: 7px; }
+    }
+    @media (max-width: 800px) {
+        .studio-tabs { gap: 0; font-size: .8rem; }
+        .studio-tabs a { padding: 8px; }
+        .translation-layout { display: grid; grid-template-columns: minmax(0,1fr); }
+        .translation-items { width: 100%; min-width: 0; max-width: none; position: static; }
+        .translation-items nav { max-height: 156px; }
+        .translation-toolbar { gap: 7px; }
+        .translation-toolbar .cpanel-field select { min-width: 0; width: 100%; padding-inline: 5px; font-size: .81rem; }
+        .translation-toolbar .cpanel-field { flex: 1; min-width: 0; gap: 4px; }
+        .translation-toolbar [data-original-language] select { flex: 1; }
+        .translation-toolbar [data-original-language] button:disabled { display: none; }
+        .translation-toolbar > i { display: inline; }
+        .studio-queues { grid-template-columns: 1fr; gap: 18px; }
+        .translation-actions output { flex-basis: 100%; }
+        .translation-actions output:empty { display: none; }
+    }
+    @media (max-width: 620px) {
+        .locale-coverage { padding-inline: 8px; gap: 4px 6px; }
+        .locale-coverage a:first-child { flex-wrap: wrap; gap: 4px; font-size: .8rem; }
+        .locale-coverage b { display: none; }
+        .translation-editor header { gap: 8px; margin-bottom: 8px; }
+        .translation-editor h2 { font-size: 1.04rem; }
+        .translation-source summary { display: list-item; }
+        .translation-source[open] summary { margin-bottom: 6px; }
+        .translation-head { display: none; }
+        .translation-row { grid-template-columns: minmax(0,1fr); }
+        .translation-row textarea { font-size: 1rem; }
+        .translation-review { grid-column: 1; }
+        .translation-actions { justify-content: space-between; font-size: .78rem; }
+        .translation-actions [value=publish] { flex-grow: 1; justify-content: center; }
+        .studio-preview header strong { display: none; }
+        .studio-preview header { justify-content: space-around; padding-inline: 4px; }
+        .studio-preview button { width: 34px; flex: none; }
+        .studio-preview select { max-width: calc(100% - 154px); }
+    }
     .translation-channel { margin-top: 24px; max-width: 460px; }
     .translation-channel small { line-height: 1.5; color: var(--cpanel-ink); }
-    @media (max-width: 1180px) {
-        .translation-items { width: 190px; }
-    }
-    @media (max-width: 780px) {
-        .translation-layout { flex-direction: column; }
-        .translation-items, .translation-editor, .translation-toolbar label { width: 100%; }
-        .translation-items { position: static; }
-        .translation-items nav { max-height: 146px; }
-        .translation-head { display: none; }
-        .translation-editor header { padding-bottom: 16px; }
-        .translation-editor .translation-row { gap: 10px; }
-        .translation-source, .translation-row textarea, .translation-row .translation-review { grid-column: 1 / -1; }
-        .translation-state { text-align: right; }
-        .translation-row textarea { scroll-margin-bottom: 138px; font-size: 1rem; }
-        .translation-actions { gap: 8px; padding-bottom: max(15px, env(safe-area-inset-bottom)); }
-        .translation-actions button { padding: 8px; font-size: 0.8rem; }
-    }

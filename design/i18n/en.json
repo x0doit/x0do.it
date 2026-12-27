@@ -717,5 +717,21 @@
   "Избранные проекты": "Featured projects",
   "На главной": "On the home page",
   "Отменить": "Cancel",
-  "Избранных проектов пока нет.": "No featured projects yet."
+  "Избранных проектов пока нет.": "No featured projects yet.",
+  "Все материалы": "All materials",
+  "Материалы": "Content",
+  "Выбрать": "Select",
+  "Выбрать все": "Select all",
+  "Предпросмотр": "Preview",
+  "Телефон": "Phone",
+  "Компьютер": "Desktop",
+  "Сменить тему": "Switch theme",
+  "Черновики": "Drafts",
+  "Готовность": "Coverage",
+  "Страницы для индексации": "Indexable pages",
+  "Требуют внимания": "Needs review",
+  "Продолжить работу": "Continue editing",
+  "Проверьте подключение. Сохранение не подтверждено.": "Check your connection. Save not confirmed.",
+  "Сохраняем…": "Saving…",
+  "Сохранено": "Saved"
 }

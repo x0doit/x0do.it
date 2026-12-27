@@ -139,14 +139,14 @@
         const activeSettingsTab = settingsTab || settingsTabFromUrl(window.location.href);
 
         document.querySelectorAll('[data-cpanel-nav-group]').forEach(group => {
-            const isSettingsGroup = group.dataset.cpanelNavGroup === 'settings';
-            const isActive = isSettingsGroup && normalized === 'settings';
+            const activeGroup = activeSettingsTab === 'translations' ? 'translations' : 'settings';
+            const isActive = group.dataset.cpanelNavGroup === activeGroup && normalized === 'settings';
             group.classList.toggle('active', isActive);
             group.classList.toggle('is-open', isActive);
         });
 
         document.querySelectorAll('[data-cpanel-nav-toggle-group]').forEach((trigger) => {
-            const isActive = trigger.dataset.cpanelNavToggleGroup === 'settings' && normalized === 'settings';
+            const isActive = trigger.closest('[data-cpanel-nav-group]').classList.contains('is-open');
             trigger.classList.toggle('active', isActive);
             trigger.setAttribute('aria-expanded', trigger.closest('[data-cpanel-nav-group]')?.classList.contains('is-open') ? 'true' : 'false');
         });
@@ -162,6 +162,9 @@
                 isActive = normalized === 'settings';
             }
 
+            if (link.dataset.studioView) {
+                isActive = isActive && link.dataset.studioView === (document.querySelector('.locale-overview') ? 'overview' : 'editor');
+            }
             link.classList.toggle('active', isActive);
         });
     }
@@ -178,6 +181,7 @@
             throw new Error('Invalid cpanel response');
         }
 
+        document.querySelector('[data-translations]')?.studioCleanup?.();
         if (contentTarget) contentTarget.innerHTML = data.content || '';
         if (titleTarget) titleTarget.textContent = data.section_title || '';
         if (noteTarget) noteTarget.textContent = data.section_note || '';
@@ -199,6 +203,7 @@
         if (shouldPush && path && path !== (window.location.pathname + window.location.search)) {
             window.history.pushState({ cpanel: true, path }, '', path);
         }
+        initializeStudio();
     }
 
     function cpanelNavigate(path, shouldPush = true) {
@@ -1360,6 +1365,7 @@
         const policy = form.hasAttribute('data-languages');
         form.inert = true;
         try {
+            if (form.matches('[data-original-language]') && !await canNavigateStudio()) return;
             const response = await fetch(location.pathname, {method: 'POST', redirect: 'error', body: new FormData(form)});
             const result = await response.json();
             if (result.status !== 'success') {
@@ -1397,30 +1403,18 @@
         event.returnValue = true;
     });
 
-    document.addEventListener('input', event => {
-        const input = event.target;
-        if (input.matches('[data-translation-search]')) {
-            const list = input.closest('.translation-items');
-            const term = input.value.trim().toLocaleLowerCase();
-            list.querySelectorAll('a').forEach(link => {
-                link.hidden = !link.textContent.toLocaleLowerCase().includes(term);
-            });
-            list.querySelector('[data-no-results]').hidden = !!list.querySelector('a:not([hidden])');
-        }
-        const form = input.closest('[data-translations]');
-        if (!form) return;
-        const fields = Array.from(form.querySelectorAll('textarea'));
-        const dirty = fields.some(item => item.value !== item.defaultValue) || !!form.querySelector('[data-review]:checked');
-        form.dataset.path = location.pathname + location.search;
-        form.toggleAttribute('data-dirty', dirty);
-        form.querySelector('[value="draft"]').disabled = !dirty;
-        form.querySelector('[value="publish"]').disabled = !dirty && !form.querySelector('[data-state="draft"]');
-    });
+    async function canNavigateStudio() {
+        const form = translationDirty();
+        if (!form?.flushStudio) return confirmTranslationLeave();
+        if (form.inert) return false;
+        if (await form.flushStudio() && !form.hasAttribute('data-dirty')) return true;
+        return confirmTranslationLeave();
+    }
 
     document.addEventListener('change', async event => {
         const select = event.target;
         if (select.matches('[data-translation-locale]')) {
-            if (!confirmTranslationLeave()) {
+            if (!await canNavigateStudio()) {
                 select.value = select.querySelector('[selected]').value;
                 return;
             }
@@ -1449,59 +1443,297 @@
         }
     });
 
-    async function saveTranslations(form, mode) {
-        if (form.inert) return;
-        const edits = {};
-        for (const field of form.querySelectorAll('textarea')) {
-            const dirty = field.value !== field.defaultValue || field.closest('[data-state]').querySelector('[data-review]:checked');
-            const draft = field.hasAttribute('data-draft');
-            const stale = field.closest('[data-state]').dataset.state === 'stale';
-            if (mode === 'discard' ? draft : dirty || (mode === 'publish' && draft && !stale)) {
-                edits[field.name] = field.value;
+    function initializeStudio() {
+        const root = document.querySelector('.translation-workbench');
+        if (!root) return;
+        const list = root.querySelector('#studio-list');
+        const toggle = root.querySelector('[data-list-toggle]');
+        const search = list.querySelector('input');
+        const filter = list.querySelector('select');
+        const form = root.querySelector('[data-translations]');
+        const setList = visible => {
+            list.hidden = !visible;
+            toggle.setAttribute('aria-expanded', String(visible));
+        };
+        const updateList = () => {
+            const term = search.value.trim().toLocaleLowerCase();
+            const links = list.querySelectorAll('a');
+            for (const link of links) {
+                link.hidden = !link.textContent.toLocaleLowerCase().includes(term)
+                    || (!!filter.value && !link.dataset.flags.split(' ').includes(filter.value));
+                const url = new URL(link.href);
+                if (filter.value) url.searchParams.set('filter', filter.value);
+                else url.searchParams.delete('filter');
+                link.href = url.href;
             }
+            list.querySelector('[data-no-results]').hidden = Array.from(links).some(link => !link.hidden);
+        };
+        toggle.addEventListener('click', () => setList(list.hidden));
+        search.addEventListener('input', updateList);
+        filter.addEventListener('change', updateList);
+        updateList();
+        if (!form) return;
+        const narrow = matchMedia('(max-width: 800px)');
+        function fitList() {
+            setList(!narrow.matches && list.querySelectorAll('a').length > 1);
         }
-        if (!Object.keys(edits).length) {
-            notify(window.tr('Оригинал изменён'), 'error');
-            return;
+        fitList();
+        narrow.addEventListener('change', fitList);
+
+        const fields = [...form.querySelectorAll('textarea')];
+        const row = field => field.closest('[data-state]');
+        const checkbox = field => row(field).querySelector('[data-select-field]');
+        const changed = field => field.value !== field.defaultValue || !!row(field).querySelector('[data-review]:checked');
+        const all = form.querySelector('[data-select-all]');
+        const discard = form.querySelector('[data-discard-draft]');
+        const save = form.querySelector('[value="draft"]');
+        const publish = form.querySelector('[value="publish"]');
+        const preview = form.querySelector('[data-preview]');
+        const output = form.querySelector('output');
+        let pending = null, timer, conflict = false, busy = false;
+        function status(message, error = false) {
+            output.textContent = message;
+            output.classList.toggle('is-error', error);
         }
-        if (mode === 'discard' && !window.confirm(window.tr('Удалить черновик?'))) return;
-        if (mode === 'publish' && Object.values(edits).some(value => !value.trim()) &&
-            !window.confirm(window.tr('Удалить переводы очищенных полей?'))) return;
-        const {group, entity, locale, token, revision} = form.dataset;
-        form.inert = true;
-        try {
+        function resize(field) {
+            if (!matchMedia('(max-width: 620px)').matches) row(field).querySelector('details').open = true;
+            field.style.height = 'auto';
+            field.style.height = (field.scrollHeight + 2) + 'px';
+        }
+        let previousWidth = 0;
+        const observer = new ResizeObserver(entries => {
+            if (!form.isConnected) return;
+            const width = entries[0].contentRect.width;
+            if (width === previousWidth) return;
+            previousWidth = width;
+            fields.forEach(resize);
+        });
+        observer.observe(form);
+        form.studioCleanup = () => {
+            clearTimeout(timer);
+            observer.disconnect();
+            narrow.removeEventListener('change', fitList);
+        };
+        function sync() {
+            let selected = 0, eligible = 0, drafts = 0;
+            for (const field of fields) {
+                const box = checkbox(field);
+                box.disabled = !(changed(field) || field.hasAttribute('data-draft'));
+                if (box.disabled) box.checked = false;
+                else eligible++;
+                if (box.checked) {
+                    selected++;
+                    if (field.hasAttribute('data-draft')) drafts++;
+                }
+            }
+            const dirty = fields.some(changed);
+            form.toggleAttribute('data-dirty', dirty || !!pending || busy);
+            all.checked = eligible > 0 && selected === eligible;
+            all.indeterminate = selected > 0 && selected < eligible;
+            all.disabled = !eligible;
+            form.querySelector('[data-selected-count]').textContent = selected;
+            save.disabled = !dirty || !!pending || conflict;
+            publish.disabled = !selected || conflict || fields.some(f => checkbox(f).checked && row(f).dataset.state === 'stale' && !changed(f));
+            discard.disabled = !selected || conflict || drafts !== selected;
+            preview.disabled = conflict;
+        }
+        async function request(mode, edits = {}, surface = '') {
+            const {group, entity, locale, token, revision} = form.dataset;
             const response = await fetch('/cpanel/settings/translations', {
                 method: 'POST', redirect: 'error',
-                body: new URLSearchParams({group, entity, locale, token, revision, mode, edits: JSON.stringify(edits)})
+                body: new URLSearchParams({group, entity, locale, token, revision, mode, surface, edits: JSON.stringify(edits)})
             });
             const result = await response.json();
-            if (result.status !== 'success') {
-                notify(result.message, 'error');
-                return;
-            }
-            form.removeAttribute('data-dirty');
-            notify(result.message, 'success');
-            if (!form.isConnected) return;
-            const y = window.scrollY;
-            await cpanelNavigate(location.pathname + location.search, false);
-            window.scrollTo(0, y);
-        } catch {
-            notify(window.tr('Не удалось связаться с сервером.'), 'error');
-        } finally {
-            form.inert = false;
+            if (response.status === 409) conflict = true;
+            if (!response.ok || result.status !== 'success') throw new Error(result.message || window.tr('Не удалось сохранить настройки.'));
+            return result;
         }
+        function fail(error) {
+            status(error instanceof TypeError || error instanceof SyntaxError
+                ? window.tr('Проверьте подключение. Сохранение не подтверждено.') : error.message, true);
+        }
+        function schedule() {
+            clearTimeout(timer);
+            if (!conflict && !busy && fields.some(changed)) timer = setTimeout(autosave, 1500);
+        }
+        async function autosave() {
+            clearTimeout(timer);
+            if (pending) return pending;
+            if (!form.isConnected || conflict) return false;
+            const edited = fields.filter(changed);
+            if (!edited.length) return true;
+            const values = new Map(edited.map(f => [f, f.value]));
+            status(window.tr('Сохраняем…'));
+            // Acknowledge only the submitted snapshot. Typing during the request stays dirty.
+            pending = request('draft', Object.fromEntries(edited.map(f => [f.name, values.get(f)])))
+                .then(result => {
+                    form.dataset.revision = result.revision;
+                    for (const [field, value] of values) {
+                        field.defaultValue = value;
+                        field.setAttribute('data-draft', '');
+                        row(field).dataset.state = 'draft';
+                        row(field).querySelector('.translation-state').textContent = window.tr('Черновик');
+                        row(field).querySelector('.translation-review')?.remove();
+                    }
+                    const item = list.querySelector('[aria-current=page]');
+                    if (item) {
+                        item.dataset.flags = [...new Set(fields.flatMap(f => [row(f).dataset.state, f.hasAttribute('data-draft') ? 'draft' : '']))].join(' ');
+                        const badge = item.querySelector('small') || document.createElement('small');
+                        badge.dataset.flag = item.dataset.flags.includes('stale') ? 'stale' : 'draft';
+                        badge.textContent = window.tr(badge.dataset.flag === 'stale' ? 'Оригинал изменён' : 'Черновики');
+                        item.querySelector('span').append(badge);
+                        updateList();
+                    }
+                    status(fields.some(changed) ? window.tr('Сохраняем…') : window.tr('Сохранено') + ' ' +
+                        new Date().toLocaleTimeString(document.documentElement.lang, {hour:'2-digit', minute:'2-digit'}));
+                    schedule();
+                    return true;
+                }).catch(error => { fail(error); return false; })
+                .finally(() => { pending = null; sync(); });
+            sync();
+            return pending;
+        }
+        form.addEventListener('input', event => {
+            if (event.target.matches('textarea')) resize(event.target);
+            if (event.target.matches('textarea, [data-review]')) {
+                if (!conflict && !pending) status('');
+                schedule();
+            } else if (event.target === all) {
+                for (const field of fields) if (!checkbox(field).disabled) checkbox(field).checked = all.checked;
+            }
+            sync();
+        });
+        async function flush() {
+            if (pending && !await pending) return false;
+            return autosave();
+        }
+        form.flushStudio = flush;
+        form.dataset.path = location.pathname + location.search;
+        sync();
+        async function action(mode) {
+            if (busy || conflict) return;
+            const selected = fields.filter(f => checkbox(f).checked);
+            if (mode !== 'preview' && !selected.length) return;
+            if (mode === 'discard' && !window.confirm(window.tr('Удалить черновик?'))) return;
+            if (mode === 'publish' && selected.some(f => !f.value.trim()) &&
+                !window.confirm(window.tr('Удалить переводы очищенных полей?'))) return;
+            busy = true;
+            form.inert = true;
+            try {
+                if (!await flush() || !form.isConnected) return;
+                const edits = mode === 'preview' ? {} : Object.fromEntries(selected.map(f => [f.name, f.value]));
+                const result = await request(mode, edits);
+                if (mode === 'preview') {
+                    showTranslationPreview(form, result.html, () => request('preview', {}, 'catalog'), fail);
+                    return;
+                }
+                notify(result.message);
+                const y = window.scrollY;
+                await cpanelNavigate(form.dataset.path, false);
+                window.scrollTo(0, y);
+            } catch (error) {
+                fail(error);
+            } finally {
+                form.inert = false;
+                busy = false;
+                sync();
+            }
+        }
+        discard.addEventListener('click', () => action('discard'));
+        preview.addEventListener('click', () => action('preview'));
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            if (event.submitter === publish) action('publish');
+            else autosave();
+        });
     }
 
-    document.addEventListener('click', event => {
-        const discard = event.target.closest('[data-discard-draft]');
-        if (discard) saveTranslations(discard.form, 'discard');
-    });
-
-    document.addEventListener('submit', event => {
-        if (!event.target.matches('[data-translations]')) return;
-        event.preventDefault();
-        saveTranslations(event.target, event.submitter?.value || 'draft');
-    });
+    function showTranslationPreview(form, html, catalog, fail) {
+        const dialog = form.querySelector('dialog');
+        const frame = dialog.querySelector('iframe');
+        let dark = document.documentElement.dataset.appearance === 'dark';
+        function render(source) {
+            // Include the selected palette in the initial document, before any image or font loads.
+            const css = Object.entries(window.SiteAppearance.paletteFor(dark))
+                .map(([key, value]) => '--md-sys-color-' + key + ':' + value).join(';');
+            const theme = dark ? 'dark' : 'light';
+            frame.srcdoc = source.replace('<html ', '<html data-appearance="' + theme + '" style="color-scheme:' + theme + ';' + css + '" ');
+        }
+        const paint = () => {
+            const root = frame.contentDocument?.documentElement;
+            if (!root) return;
+            root.dataset.appearance = dark ? 'dark' : 'light';
+            root.style.colorScheme = root.dataset.appearance;
+            for (const [key, value] of Object.entries(window.SiteAppearance.paletteFor(dark))) {
+                root.style.setProperty('--md-sys-color-' + key, value);
+            }
+        };
+        const surface = dialog.querySelector('[data-surface]');
+        if (surface) {
+            surface.value = 'detail';
+            surface.disabled = false;
+            let cards;
+            const changeSurface = async () => {
+                surface.disabled = true;
+                try {
+                    if (surface.value === 'catalog' && !cards) cards = (await catalog()).html;
+                    if (dialog.open && surface.onchange === changeSurface) render(surface.value === 'catalog' ? cards : html);
+                } catch (error) {
+                    if (dialog.open && surface.onchange === changeSurface) {
+                        dialog.close();
+                        fail(error);
+                    }
+                } finally {
+                    if (surface.onchange === changeSurface) surface.disabled = false;
+                }
+            };
+            surface.onchange = changeSurface;
+        }
+        frame.onload = () => {
+            paint();
+            const doc = frame.contentDocument;
+            doc.querySelectorAll('a, button, input, textarea, select').forEach(el => el.inert = true);
+            doc.querySelectorAll('.accordion-collapse').forEach(el => {
+                el.style.maxHeight = 'none';
+                el.style.opacity = '1';
+            });
+            doc.querySelectorAll('img').forEach(el => el.loading = 'eager');
+            if (surface?.value === 'catalog') {
+                doc.querySelector('a[href$="/project/' + form.dataset.entity + '"]')?.scrollIntoView({block:'center'});
+            }
+            if (form.dataset.group === 'gallery') {
+                const rail = doc.querySelector('[data-project-gallery-rail]');
+                if (!rail) return;
+                rail.style.flexWrap = 'wrap';
+                for (const item of rail.querySelectorAll('[data-project-lightbox-name]')) {
+                    const figure = doc.createElement('figure');
+                    const caption = doc.createElement('figcaption');
+                    caption.textContent = item.dataset.projectLightboxName;
+                    caption.style.overflowWrap = 'anywhere';
+                    figure.style.cssText = 'margin:0;flex:1 1 180px;min-width:0';
+                    item.replaceWith(figure);
+                    item.style.width = '100%';
+                    figure.append(item, caption);
+                }
+                rail.scrollIntoView({block:'center'});
+            }
+        };
+        dialog.onclose = () => {
+            if (surface) surface.onchange = null;
+            frame.onload = null;
+            frame.removeAttribute('srcdoc');
+        };
+        dialog.querySelector('[data-close]').onclick = () => dialog.close();
+        dialog.querySelector('[data-theme-toggle]').onclick = () => { dark = !dark; paint(); };
+        dialog.querySelectorAll('[data-size]').forEach(button => {
+            button.onclick = () => {
+                frame.classList.toggle('is-mobile', button.dataset.size === 'mobile');
+                dialog.querySelectorAll('[data-size]').forEach(el => el.setAttribute('aria-pressed', String(el === button)));
+            };
+        });
+        render(html);
+        dialog.showModal();
+    }
 
     const updatePolls = new WeakSet();
     const updateCheckInterval = 5 * 60 * 1000;
@@ -1733,7 +1965,7 @@
         }
     });
 
-    document.addEventListener('click', event => {
+    document.addEventListener('click', async event => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
             return;
         }
@@ -1747,16 +1979,16 @@
         }
 
         event.preventDefault();
-        if (confirmTranslationLeave()) {
+        if (await canNavigateStudio()) {
             cpanelNavigate(url.pathname + url.search).then(() => {
                 if (url.hash === '#materials') document.getElementById('materials')?.scrollIntoView();
             });
         }
     });
 
-    window.addEventListener('popstate', () => {
+    window.addEventListener('popstate', async () => {
         if (window.location.pathname.startsWith('/cpanel')) {
-            if (!confirmTranslationLeave()) {
+            if (!await canNavigateStudio()) {
                 history.pushState(null, '', translationDirty().dataset.path);
                 return;
             }
@@ -1766,4 +1998,5 @@
 
     setActiveSection(sectionFromPath(window.location.pathname), settingsTabFromUrl(window.location.href));
     initializeUpdates();
+    initializeStudio();
 })();

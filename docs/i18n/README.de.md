@@ -48,7 +48,7 @@ Voraussetzungen: PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache m
 
 Der Inhaber kann signierte Updates in den Einstellungen installieren. Erforderlich sind cURL, Sodium, ZIP, Tokenizer und Schreibrechte, aber weder PHP CLI noch cron. Version 0.2.0 unterstützt rückgängig machbare Migrationen, ohne die bestehende Datenbank zu ändern. Node.js wird separat aktualisiert.
 
-**[0.3.0-rc.1](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.1)** · Der Eigentümer kann Entwürfe speichern, Übersetzungen für einzelne Felder veröffentlichen und sie bei Änderungen am Original prüfen. Testen Sie Vorabversionen auf einer isolierten Kopie. Der stabile Kanal bietet sie nicht an.
+**[0.3.0-rc.2](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.2)** · Der Eigentümer kann Sprachen verwalten, den Übersetzungsstand prüfen und sprachspezifische URLs veröffentlichen. Testen Sie Vorabversionen auf einer isolierten Kopie.
 
 ## Beiträge und Lizenz
 

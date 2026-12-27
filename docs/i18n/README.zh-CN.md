@@ -48,7 +48,7 @@ x0do.it 是基于 PHP 和 MySQL 的自托管作品集与博客引擎，界面采
 
 网站所有者可以在设置中安装已签名的更新包。需要 cURL、Sodium、ZIP、Tokenizer 和写入权限，无需 PHP CLI 或 cron。0.2.0 版本支持可回滚的迁移，本次更新不会更改现有数据库。Node.js 需单独更新。
 
-**[0.3.0-rc.1](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.1)** · 站点所有者可以保存翻译草稿、按字段发布译文，并在原文变更后复核翻译。请在独立的站点副本上测试预发布版本。稳定通道不提供预发布版本。
+**[0.3.0-rc.2](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.2)** · 站点所有者可以管理语言、跟踪翻译进度并发布不同语言的网址。请在独立副本上测试预发布版本。
 
 ## 贡献与许可证
 

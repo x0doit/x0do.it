@@ -194,7 +194,13 @@
 
     .cpanel-nav-group {
         display: grid;
+        grid-template-rows: auto 0fr;
+        transition: grid-template-rows 180ms ease;
         min-width: 0;
+    }
+
+    .cpanel-nav-group.is-open {
+        grid-template-rows: auto 1fr;
     }
 
     .cpanel-nav-group .cpanel-nav-parent {
@@ -215,18 +221,20 @@
 
     .cpanel-nav-sub {
         display: grid;
-        max-height: 0;
+        min-height: 0;
         overflow: hidden;
+        visibility: hidden;
         padding: 0;
-        transition: max-height 180ms ease, padding 180ms ease;
+        transition: padding 180ms ease, visibility 180ms;
     }
 
     .cpanel-nav-group.is-open .cpanel-nav-sub {
-        max-height: 112px;
+        visibility: visible;
         padding: 2px 0 8px;
     }
 
     .cpanel-nav-sub a {
+        width: auto;
         grid-template-columns: 28px minmax(0, 1fr);
         min-height: 36px;
         margin: 0 12px 0 24px;
@@ -2211,6 +2219,61 @@
         max-width: 1400px;
     }
 
+    .locale-settings, .locale-overview { max-width: 1080px; }
+    .translation-context, .locale-row, .locale-auto, .locale-row label, [data-original-language].cpanel-field {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .translation-context { flex-wrap: wrap; justify-content: space-between; margin-bottom: 20px; }
+    .translation-context h2, .locale-overview h2 { margin: 0; font-size: 1.14rem; overflow-wrap: anywhere; }
+    .translation-context a, .locale-overview a {
+        color: var(--cpanel-accent);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+    .translation-context a:hover, .locale-overview a:hover { text-decoration: underline; }
+    [data-original-language].cpanel-field { flex-wrap: wrap; }
+    [data-original-language].cpanel-field select { width: auto; min-width: 146px; }
+    .locale-options, .locale-coverage, #materials a {
+        display: grid;
+        align-items: center;
+        gap: 18px;
+    }
+    .locale-options { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+    .locale-options label, .locale-auto, .locale-row label { font-weight: 700; font-size: 0.91rem; }
+    .locale-options select { min-width: 0; }
+    .locale-auto { margin: 22px 0; }
+    .locale-settings input[type="checkbox"] { width: 19px; height: 19px; flex: none; accent-color: var(--cpanel-accent); }
+    .locale-row, .locale-coverage, #materials a {
+        border-top: 1px solid var(--cpanel-line);
+        padding: 12px 0;
+    }
+    .locale-row label { cursor: pointer; flex: 1; }
+    .locale-row small, .locale-overview small { color: var(--cpanel-muted); font-weight: 500; }
+    .locale-row:first-child [data-move="up"], .locale-row:last-child [data-move="down"] { visibility: hidden; }
+    .locale-order { margin-bottom: 20px; }
+    .locale-coverage { grid-template-columns: 1fr 1.35fr repeat(3, 1fr); padding: 18px 0; }
+    .locale-coverage > div { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.86rem; }
+    .locale-coverage progress { min-width: 24px; width: 68%; height: 9px; accent-color: var(--cpanel-accent); }
+    .locale-coverage small { font-size: 0.81rem; display: block; margin-bottom: 4px; }
+    .locale-coverage > a, .locale-options label { min-width: 0; overflow-wrap: anywhere; }
+    #materials { margin-top: 28px; scroll-margin-top: 92px; }
+    #materials h2 { margin-bottom: 18px; }
+    #materials a { grid-template-columns: 1fr 3fr auto; overflow-wrap: anywhere; }
+    #materials span { white-space: nowrap; }
+    #materials i { margin-left: 10px; font-size: 0.74rem; }
+    @media (max-width: 780px) {
+        .locale-options { grid-template-columns: minmax(0, 1fr); }
+        .locale-coverage { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .locale-coverage > div { grid-column: span 2; justify-content: flex-end; }
+        .locale-row, .locale-row label { gap: 6px; }
+        .locale-row small { font-size: 0.72rem; }
+        .locale-coverage small { font-size: 0.76rem; }
+        #materials a { gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
+        #materials small { grid-column: 1 / -1; }
+    }
     .translation-toolbar,
     .translation-toolbar nav,
     .translation-editor header,

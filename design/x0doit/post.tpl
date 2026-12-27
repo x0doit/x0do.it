@@ -1,7 +1,7 @@
 <!-- Author: github x0doit -->
 <div class="single-post-container">
     <div class="back-btn-wrapper">
-        <a href="/blog" class="back-btn">
+        <a href="{locale-root}/blog" class="back-btn">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
             <span>{i18n:303ec4ebcc01b0dd}</span>
         </a>

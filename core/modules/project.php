@@ -18,6 +18,7 @@ if (!$project) {
     exit;
 }
 
+site_detail_page('projects', $project);
 $project = site_content_row('projects', $project, single: true);
 if (trim($project['descr'] ?? '') !== '') $config['descr'] = $project['descr'];
 $_TITLE = $project['title'] . (' ' . tr('| Проект') . ' ') . site_name();

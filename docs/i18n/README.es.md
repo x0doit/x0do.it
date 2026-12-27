@@ -48,7 +48,7 @@ Requisitos: PHP 8.1+ (mysqli, mbstring, fileinfo, JSON), MySQL 8+, Apache con mo
 
 El propietario puede instalar paquetes firmados desde los ajustes. Se requieren cURL, Sodium, ZIP, Tokenizer y permisos de escritura, sin PHP CLI ni cron. La versión 0.2.0 admite migraciones reversibles sin modificar la base de datos actual. Node.js se actualiza por separado.
 
-**[0.3.0-rc.1](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.1)** · El propietario puede guardar borradores, publicar traducciones por campo y revisarlas cuando cambia el original. Prueba las versiones preliminares en una copia aislada del sitio. El canal estable no las ofrece.
+**[0.3.0-rc.2](https://github.com/x0doit/x0do.it/releases/tag/v0.3.0-rc.2)** · El propietario puede configurar idiomas, revisar el progreso de las traducciones y publicar URL por idioma. Prueba las versiones preliminares en una copia aislada.
 
 ## Contribuciones y licencia
 

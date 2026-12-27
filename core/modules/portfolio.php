@@ -8,6 +8,7 @@ defined('Just') OR die('Hacking!');
 $_TITLE = $config['title'];
 
 $owner = site_owner_profile();
+$GLOBALS['page_locales'] = site_page_locales('owner', $owner);
 $ownerTranslations = site_content_overrides('owner', $owner);
 foreach ([
     'hero_greeting' => 'Привет,',
@@ -70,7 +71,7 @@ foreach ($rows as $row) {
         'descr' => $project['descr'],
         'tech' => array_map('trim', explode(',', $project['tech'])),
         'image' => $project['image'],
-        'link' => '/project/' . $project['id'],
+        'link' => '/' . site_locale() . '/project/' . $project['id'],
     ];
 }
 

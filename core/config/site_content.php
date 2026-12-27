@@ -173,6 +173,7 @@ if (!function_exists('site_hydrate_runtime_config')) {
         }
 
         $config['site_settings'] = $settings;
+        if (function_exists('site_resolve_route')) site_resolve_route();
         $translated = site_content_overrides('settings', $settings);
         $public = $translated + $settings;
         foreach (['sname', 'title', 'descr', 'keywords', 'url', 'theme', 'charset', 'offline'] as $key) {

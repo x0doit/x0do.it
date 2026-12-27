@@ -50,6 +50,8 @@ class tpl {
         $developer_name = function_exists('site_developer_name') ? site_developer_name() : $site_short_name;
         $data = array_merge([
             ...site_locale_tokens(),
+            '{locale-root}' => '/' . site_locale(),
+            '{page-head}' => $tpl === 'index' && function_exists('site_page_head') ? site_page_head() : '',
             '{site-name}' => htmlspecialchars($site_name, ENT_QUOTES, 'UTF-8'),
             '{site-short-name}' => htmlspecialchars($site_short_name, ENT_QUOTES, 'UTF-8'),
             '{developer-name}' => htmlspecialchars($developer_name, ENT_QUOTES, 'UTF-8'),

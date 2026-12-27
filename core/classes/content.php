@@ -84,7 +84,10 @@ function site_file_translation(string $locale, string $section, int $id, string 
 }
 
 function site_translation(string $section, int $id, string $field, string $source, bool $single = false): ?string {
-    $locale = site_locale();
+    return site_translation_for(site_locale(), $section, $id, $field, $source, $single);
+}
+
+function site_translation_for(string $locale, string $section, int $id, string $field, string $source, bool $single = false): ?string {
     $record = site_public_translations($locale, $section, $single ? $id : null)[$id][$field] ?? null;
     if ($record !== null) {
         return $record['source_hash'] === site_source_hash($source) ? $record['published'] : null;

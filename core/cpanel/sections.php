@@ -47,7 +47,7 @@ if (!function_exists('cpanel_section_path')) {
 if (!function_exists('cpanel_settings_tab')) {
     function cpanel_settings_tab($tab) {
         $tab = trim((string)$tab);
-        return in_array($tab, ['site', 'owner', 'translations', 'updates'], true) ? $tab : 'site';
+        return in_array($tab, ['site', 'owner', 'languages', 'translations', 'updates'], true) ? $tab : 'site';
     }
 }
 
@@ -239,7 +239,6 @@ if (!function_exists('cpanel_settings_site_form')) {
         $general .= cpanel_settings_field('url', (tr('URL сайта')), $settings['url'] ?? '', 'url', (tr('Базовый адрес сайта с http:// или https://')));
         $general .= cpanel_settings_field('theme', (tr('Тема')), $settings['theme'] ?? 'x0doit', 'text', (tr('Имя папки в design/.')));
         $general .= cpanel_settings_field('charset', (tr('Кодировка')), $settings['charset'] ?? 'utf-8', 'text');
-        $general .= cpanel_settings_select('language', tr('Язык'), $settings['language'] ?? 'en', site_languages());
         $general .= cpanel_settings_select('offline', (tr('Режим сайта')), $settings['offline'] ?? 'no', [
             'no' => (tr('Онлайн')),
             'yes' => (tr('Офлайн')),

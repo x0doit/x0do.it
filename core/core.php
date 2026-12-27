@@ -17,6 +17,7 @@ include CORE_DIR . '/config/db.php';
 include CORE_DIR . '/classes/theme.class.php';
 include CORE_DIR . '/config/functions.php';
 require_once CORE_DIR . '/classes/content.php';
+require_once CORE_DIR . '/classes/localized_pages.php';
 include CORE_DIR . '/config/site_content.php';
 
 $_IP = getUserHostAddress();
@@ -31,6 +32,8 @@ try {
     echo (tr('Сайт временно недоступен.'));
     exit;
 }
+
+if (($_GET['route'] ?? '') === 'sitemap.xml') site_sitemap($db);
 
 $_TITLE = isset($_TITLE) ? $_TITLE : $config['title'];
 $_LOGIN = false;
@@ -71,7 +74,7 @@ if ($route !== '') {
             : 'dashboard';
 
         if (isset($route_parts[2])) {
-            if ($_GET['section'] === 'settings' && in_array($route_parts[2], ['site', 'owner', 'translations', 'updates'], true)) {
+            if ($_GET['section'] === 'settings' && in_array($route_parts[2], ['site', 'owner', 'languages', 'translations', 'updates'], true)) {
                 $_GET['tab'] = $route_parts[2];
             } elseif (is_numeric($route_parts[2])) {
                 $_GET['id'] = intval($route_parts[2]);
@@ -169,6 +172,10 @@ if ($app === '' || $app === 'portfolio') {
         header('Location: /');
         exit;
     }
+}
+
+if (ajaxCheck() && isset($tpl->get['content']) && $app !== 'cpanel') {
+    $tpl->get['content'] .= '<template data-page-head lang="' . site_locale() . '">' . site_page_head() . '</template>';
 }
 
 if (isset($GLOBALS['update_probe'])) {

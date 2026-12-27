@@ -60,7 +60,27 @@ check(site_content_row('projects', $project)['category'] === 'Сервисы' &&
 $project['title'] = 'New name';
 check(site_content_row('projects', $project, single: true)['title'] === 'New name', 'Changed source returned stale publication');
 check(site_source_hash("A\r\nB") === site_source_hash("A\nB"), 'Line endings changed the digest');
-echo "Content translation tests passed.\n";
+require __DIR__ . '/../core/classes/localized_pages.php';
+function site_runtime_setting($name, $fallback = '') { return $GLOBALS['config']['site_settings'][$name] ?? $fallback; }
+$config = ['site_settings' => ['language' => 'en', 'language_enabled' => 'en,ru,fr', 'language_order' => 'fr,ru,en']];
+check(array_keys(site_language_policy()['enabled']) === ['fr', 'ru', 'en'], 'Public language order');
+$_GET = ['route' => 'fr/project/5'];
+site_resolve_route();
+check(site_locale() === 'fr' && $_GET['route'] === 'project/5', 'Explicit path before preference');
+check(!site_public_path('cpanel') && !site_public_path('admin/settings') && !site_public_path('install'), 'Reserved routes');
+unset($GLOBALS['route_locale'], $GLOBALS['site_locale']);
+$_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'uk,ru;q=0.7,en;q=0';
+check(site_locale() === 'ru', 'Disabled language ignored');
+$config['site_settings']['language_auto'] = '0';
+check(site_locale() === 'en', 'Automatic choice is optional');
+$project['title'] = 'Maps';
+check(site_page_locales('projects', $project) === ['en'], 'Incomplete translation indexed');
+$project['descr'] = "A\nB";
+check(site_page_locales('projects', $project) === ['en', 'ru'], 'Published translations missing');
+$config['site_settings']['original_projects_5'] = 'ru';
+$config['site_settings']['language_enabled'] = 'en';
+check(site_page_locales('projects', $project) === [], 'Disabled source mislabeled as default language');
+echo "Content translation and localized route tests passed.\n";
 
 require __DIR__ . '/../core/admin/actions/uploads.php';
 $gallery = array_map(static fn($n) => "/uploads/projects/1/gallery/$n.png", range(1, 37));

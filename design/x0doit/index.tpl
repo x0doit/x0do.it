@@ -5,10 +5,9 @@
     <title>{title}</title>
     <meta charset="UTF-8">
     {locale-head}
-    <meta name="description" content="{description}">
+    {page-head}
     <meta name="keywords" content="{keywords}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="index, follow">
     <link rel="shortcut icon" href="{favicon-url}">
     {head-assets}
     
@@ -30,14 +29,14 @@
     <!-- Шапка сайта в стиле Théo Martin -->
     <header class="m3-app-header">
         <div class="m3-app-header__container">
-            <a href="/" class="m3-logo">
+            <a href="{locale-root}/" class="m3-logo">
                 {site-logo-mark}
                 <span>{site-name}</span>
             </a>
             <div class="m3-header-actions">
             <nav class="m3-nav" id="m3-header-nav">
-                <a href="/" class="m3-nav__link">{i18n:d328e53dc4561e09}</a>
-                <a href="/blog" class="m3-nav__link">{i18n:c31cdbd07e6cc3a2}</a>
+                <a href="{locale-root}/" class="m3-nav__link">{i18n:d328e53dc4561e09}</a>
+                <a href="{locale-root}/blog" class="m3-nav__link">{i18n:c31cdbd07e6cc3a2}</a>
                 [login]
                 [admin]
                 <a href="/cpanel" class="m3-nav__link admin-btn-link" title="{i18n:06488efde0ff376f}"><i class="fas fa-cog"></i></a>
